@@ -4,6 +4,7 @@ import {
   CheckSquare, MessageCircle, Bell, Sparkles, FileText, Settings,
   BarChart3, Users, Target, ClipboardList, Wallet, AlertTriangle,
   Home, Wrench, Package, ShoppingCart, TrendingUp, BedDouble,
+  DollarSign, UserCheck, Receipt, ClipboardCheck, MessageSquare, Users2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -46,14 +47,17 @@ export const PAGE_TITLES: Record<Page, string> = {
   "factory-targets": "Factory — Targets",
   "factory-tasks": "Factory — Tasks",
   "factory-reports": "Factory — Reports",
-  "apartment-overview": "Apartments — Overview",
-  "apartment-properties": "Apartments — Properties",
-  "apartment-tenants": "Apartments — Tenants",
-  "apartment-rent": "Apartments — Rent Collection",
-  "apartment-maintenance": "Apartments — Maintenance",
-  "apartment-revenue": "Apartments — Revenue",
-  "apartment-tasks": "Apartments — Tasks",
-  "apartment-reports": "Apartments — Reports",
+  "factory-salespersons": "Factory — Salesperson Analytics",
+  "apartment-overview": "Real Estate — Dashboard",
+  "apartment-properties": "Real Estate — Properties",
+  "apartment-sales": "Real Estate — Sales",
+  "apartment-clients": "Real Estate — Clients & Visits",
+  "apartment-payments": "Real Estate — Payments & Installments",
+  "apartment-team": "Real Estate — Sales Team",
+  "apartment-expenses": "Real Estate — Expenses",
+  "apartment-tasks": "Real Estate — Tasks",
+  "apartment-reports": "Real Estate — Reports",
+  "apartment-feedback": "Real Estate — Client Feedback Form",
   "hotel-overview": "Hotel — Executive Overview",
   "hotel-revenue": "Hotel — Revenue Report",
   "hotel-occupancy": "Hotel — Occupancy Report",
@@ -84,23 +88,27 @@ export const LAB_NAV: NavItem[] = [
 export const FACTORY_NAV: NavItem[] = [
   { id: "factory-overview", label: "Overview", icon: BarChart3, businessType: "factory" },
   { id: "factory-production", label: "Production", icon: Factory, businessType: "factory" },
-  { id: "factory-revenue", label: "Revenue", icon: TrendingUp, businessType: "factory" },
-  { id: "factory-collections", label: "Collections", icon: Wallet, businessType: "factory" },
   { id: "factory-inventory", label: "Inventory", icon: Package, businessType: "factory" },
   { id: "factory-orders", label: "Orders", icon: ShoppingCart, businessType: "factory" },
+  { id: "factory-revenue", label: "Revenue", icon: TrendingUp, businessType: "factory" },
+  { id: "factory-collections", label: "Collections", icon: Wallet, businessType: "factory" },
+  { id: "factory-salespersons", label: "Salespersons", icon: Users2, businessType: "factory" },
   { id: "factory-targets", label: "Targets", icon: Target, businessType: "factory" },
   { id: "factory-tasks", label: "Tasks", icon: ClipboardList, businessType: "factory" },
   { id: "factory-reports", label: "Reports", icon: FileText, businessType: "factory" },
 ];
 
 export const APARTMENT_NAV: NavItem[] = [
-  { id: "apartment-overview", label: "Overview", icon: BarChart3, businessType: "apartment" },
+  { id: "apartment-overview", label: "Dashboard", icon: BarChart3, businessType: "apartment" },
   { id: "apartment-properties", label: "Properties", icon: Home, businessType: "apartment" },
-  { id: "apartment-tenants", label: "Tenants", icon: Users, businessType: "apartment" },
-  { id: "apartment-rent", label: "Rent Collection", icon: Wallet, businessType: "apartment" },
-  { id: "apartment-revenue", label: "Revenue", icon: TrendingUp, businessType: "apartment" },
+  { id: "apartment-sales", label: "Sales", icon: DollarSign, businessType: "apartment" },
+  { id: "apartment-clients", label: "Clients & Visits", icon: Users, businessType: "apartment" },
+  { id: "apartment-payments", label: "Payments & Installments", icon: Wallet, businessType: "apartment" },
+  { id: "apartment-team", label: "Sales Team", icon: UserCheck, businessType: "apartment" },
+  { id: "apartment-expenses", label: "Expenses", icon: Receipt, businessType: "apartment" },
   { id: "apartment-tasks", label: "Tasks", icon: ClipboardList, businessType: "apartment" },
   { id: "apartment-reports", label: "Reports", icon: FileText, businessType: "apartment" },
+  { id: "apartment-feedback", label: "Feedback Form", icon: MessageSquare, businessType: "apartment" },
 ];
 
 export const HOTEL_NAV: NavItem[] = [
@@ -114,7 +122,7 @@ export const HOTEL_NAV: NavItem[] = [
 export const BUSINESS_NAV_GROUPS = [
   { id: "b1", label: "Laboratory", icon: TestTube, items: LAB_NAV },
   { id: "b2", label: "Factory", icon: Factory, items: FACTORY_NAV },
-  { id: "b3", label: "Apartments", icon: Building, items: APARTMENT_NAV },
+  { id: "b3", label: "Real Estate", icon: Building, items: APARTMENT_NAV },
   { id: "b4", label: "Hotel", icon: Hotel, items: HOTEL_NAV },
 ] as const;
 

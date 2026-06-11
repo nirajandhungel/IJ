@@ -1,39 +1,59 @@
 import React, { useState, useMemo } from "react";
-import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
-import { Plus, Calendar, Briefcase, Search, Filter, LayoutList, KanbanSquare, X, Clock, CheckCircle2 } from "lucide-react";
+import { Plus, Filter, X, LayoutList, KanbanSquare } from "lucide-react";
 import { useAppStore } from "../../store/useAppStore";
-import { cn, priorityColor, taskTypeLabel } from "../../lib/utils";
-import type { Task, TaskStatus } from "../../types";
+import { cn } from "../../lib/utils";
+import type { Task, TaskMessage } from "../../types";
 import { BUSINESSES } from "../../data/mockData";
 import { ROLE_PROFILES } from "../../config/roles";
 
-const COLS: { id: TaskStatus; label: string; color: string }[] = [
-  { id: "pending", label: "Pending", color: "#64748B" },
-  { id: "inprogress", label: "In Progress", color: "#2563EB" },
-  { id: "escalated", label: "Escalated", color: "#DC2626" },
-  { id: "completed", label: "Completed", color: "#22C55E" },
-];
+const PRIORITY_STYLE: Record<string, string> = {
+  low: "text-slate-600 border-slate-200",
+  medium: "text-amber-700 border-amber-200",
+  high: "text-red-600 border-red-200",
+  critical: "text-red-800 border-red-300 font-bold",
+};
+
+const STATUS_STYLE: Record<string, string> = {
+  pending: "text-slate-500 border-slate-200",
+  inprogress: "text-blue-700 border-blue-200",
+  escalated: "text-red-700 border-red-200",
+  completed: "text-emerald-700 border-emerald-200",
+};
+
+const STATUS_LABEL: Record<string, string> = {
+  pending: "PENDING",
+  inprogress: "IN PROGRESS",
+  escalated: "ESCALATED",
+  completed: "COMPLETED",
+};
 
 export default function Tasks({ businessId, embedded }: { businessId?: string; embedded?: boolean }) {
-  const { tasks, updateTaskStatus, addTask, currentRole, currentUser } = useAppStore();
-  const [viewMode, setViewMode] = useState<"kanban" | "list">("kanban");
+  const { tasks, addTask, taskMessages, addTaskMessage, currentRole, currentUser } = useAppStore();
+  
+  // Top Filter State
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "completed">("active");
   const [dateFilter, setDateFilter] = useState<"all" | "created_today" | "due_soon" | "custom">("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [selectedBiz, setSelectedBiz] = useState<string>(businessId || "all");
   
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  // Left Sidebar Filter
+  const [sidebarStatusFilter, setSidebarStatusFilter] = useState("all");
 
+  const [selected, setSelected] = useState<string | null>(null);
+  const [newMessage, setNewMessage] = useState("");
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+
+  // Create Task Form State
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [newBiz, setNewBiz] = useState(businessId || BUSINESSES[0].id);
   const [newAssignee, setNewAssignee] = useState(currentUser.userId);
   const [newDueDate, setNewDueDate] = useState(new Date().toISOString().slice(0, 10));
+  const [newPriority, setNewPriority] = useState<Task["priority"]>("medium");
 
   const canManageTasks = currentRole === "owner" || currentRole === "gm" || currentRole === "manager";
-
+  
   const visibleBusinesses = currentRole === "manager" 
     ? BUSINESSES.filter(b => b.id === currentUser.businessId) 
     : BUSINESSES;
@@ -46,7 +66,7 @@ export default function Tasks({ businessId, embedded }: { businessId?: string; e
 
   const bizTasks = selectedBiz === "all" ? tasks : tasks.filter(t => t.businessId === selectedBiz);
 
-  const roleFilteredTasks = currentRole === "salesperson"
+  const roleFilteredTasks = currentRole === "salesperson" || currentRole === "staff"
     ? bizTasks.filter((t) => t.assigneeId === currentUser.userId)
     : currentRole === "manager"
     ? bizTasks.filter((t) => t.businessId === currentUser.businessId)
@@ -59,25 +79,50 @@ export default function Tasks({ businessId, embedded }: { businessId?: string; e
     const limitDate = in15Days.toISOString().slice(0, 10);
 
     return roleFilteredTasks.filter(t => {
-      let statusMatch = true;
-      if (statusFilter === "active") statusMatch = t.status !== "completed";
-      if (statusFilter === "completed") statusMatch = t.status === "completed";
+      // Top Filter logic
+      let sMatch = true;
+      if (statusFilter === "active") sMatch = t.status !== "completed";
+      if (statusFilter === "completed") sMatch = t.status === "completed";
 
-      let dateMatch = true;
-      if (dateFilter === "created_today") dateMatch = t.createdAt === today;
-      if (dateFilter === "due_soon") dateMatch = t.dueDate <= limitDate;
+      let dMatch = true;
+      if (dateFilter === "created_today") dMatch = t.createdAt === today;
+      if (dateFilter === "due_soon") dMatch = t.dueDate <= limitDate;
       if (dateFilter === "custom") {
-        if (fromDate) dateMatch = dateMatch && t.dueDate >= fromDate;
-        if (toDate) dateMatch = dateMatch && t.dueDate <= toDate;
+        if (fromDate) dMatch = dMatch && t.dueDate >= fromDate;
+        if (toDate) dMatch = dMatch && t.dueDate <= toDate;
       }
 
-      return statusMatch && dateMatch;
-    });
-  }, [roleFilteredTasks, statusFilter, dateFilter, fromDate, toDate]);
+      // Sidebar filter logic
+      let sidebarMatch = true;
+      if (sidebarStatusFilter !== "all") {
+        sidebarMatch = t.status === sidebarStatusFilter;
+      }
 
-  const onDragEnd = (result: DropResult) => {
-    if (!result.destination) return;
-    updateTaskStatus(result.draggableId, result.destination.droppableId as TaskStatus);
+      return sMatch && dMatch && sidebarMatch;
+    });
+  }, [roleFilteredTasks, statusFilter, dateFilter, fromDate, toDate, sidebarStatusFilter]);
+
+  // Use the first filtered task if nothing is selected
+  const selectedTask = tasks.find(t => t.id === (selected || filteredTasks[0]?.id));
+  const activeTaskId = selectedTask?.id;
+
+  const activeMessages = taskMessages
+    .filter(m => m.taskId === activeTaskId)
+    .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+
+  const handleSend = () => {
+    if (!newMessage.trim() || !activeTaskId) return;
+    addTaskMessage({
+      id: `tm-${Date.now()}`,
+      taskId: activeTaskId,
+      senderId: currentUser.userId,
+      senderName: currentUser.name,
+      senderRole: currentRole,
+      message: newMessage.trim(),
+      timestamp: new Date().toISOString(),
+      read: true,
+    });
+    setNewMessage("");
   };
 
   const handleAdd = () => {
@@ -91,7 +136,7 @@ export default function Tasks({ businessId, embedded }: { businessId?: string; e
       description: newDesc.trim(),
       type: "general", 
       status: "pending", 
-      priority: "medium",
+      priority: newPriority,
       assigneeId: assignee.userId, 
       assigneeName: assignee.name,
       businessId: biz.id, 
@@ -107,6 +152,7 @@ export default function Tasks({ businessId, embedded }: { businessId?: string; e
 
   return (
     <div className={cn("animate-fade-in flex-1 bg-[#F4F5F7] min-h-full flex flex-col", embedded ? "p-0" : "p-8")}>
+      {/* Top Header from Image 1 */}
       <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-800 tracking-tight">Task Management</h2>
@@ -137,8 +183,8 @@ export default function Tasks({ businessId, embedded }: { businessId?: string; e
           )}
 
           <div className="flex bg-white rounded-lg p-1 border border-slate-200 shadow-sm">
-            <button onClick={() => setViewMode("kanban")} className={cn("p-1.5 rounded-md transition-colors", viewMode === "kanban" ? "bg-slate-100 text-[#000080]" : "text-slate-400 hover:text-slate-600")}><KanbanSquare size={18} /></button>
-            <button onClick={() => setViewMode("list")} className={cn("p-1.5 rounded-md transition-colors", viewMode === "list" ? "bg-slate-100 text-[#000080]" : "text-slate-400 hover:text-slate-600")}><LayoutList size={18} /></button>
+            <button className="p-1.5 rounded-md transition-colors text-slate-400 hover:text-slate-600"><KanbanSquare size={18} /></button>
+            <button className="p-1.5 rounded-md transition-colors bg-slate-100 text-[#000080]"><LayoutList size={18} /></button>
           </div>
           
           {canManageTasks && (
@@ -149,6 +195,7 @@ export default function Tasks({ businessId, embedded }: { businessId?: string; e
         </div>
       </div>
 
+      {/* Top Filter Bar from Image 1 */}
       <div className="flex flex-wrap items-center gap-3 mb-4 bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
         <div className="flex items-center gap-2 text-slate-500">
           <Filter size={16} />
@@ -179,133 +226,137 @@ export default function Tasks({ businessId, embedded }: { businessId?: string; e
         {dateFilter === "custom" && (
           <div className="flex items-center gap-2 animate-fade-in border-l border-slate-200 pl-3 ml-1">
             <span className="text-xs text-slate-500 font-medium">From</span>
-            <input 
-              type="date" 
-              value={fromDate} 
-              onChange={e => setFromDate(e.target.value)} 
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-sm text-slate-700 outline-none focus:ring-1 focus:ring-[#000080]" 
-            />
+            <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-sm text-slate-700 outline-none focus:ring-1 focus:ring-[#000080]" />
             <span className="text-xs text-slate-500 font-medium">To</span>
-            <input 
-              type="date" 
-              value={toDate} 
-              onChange={e => setToDate(e.target.value)} 
-              className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-sm text-slate-700 outline-none focus:ring-1 focus:ring-[#000080]" 
-            />
+            <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-sm text-slate-700 outline-none focus:ring-1 focus:ring-[#000080]" />
           </div>
         )}
       </div>
-      
-      {viewMode === "kanban" ? (
-        <DragDropContext onDragEnd={onDragEnd}>
-          <div className="flex gap-6 overflow-x-auto pb-4 flex-1 items-start min-h-[500px]">
-            {COLS.map((col) => {
-              const colTasks = filteredTasks.filter((t) => t.status === col.id);
+
+      {/* Main Split Pane exactly like Image 2 */}
+      <div className="flex gap-4 h-[600px]">
+        {/* Left: Task List Sidebar */}
+        <div className="w-[320px] flex-shrink-0 bg-white rounded-xl border border-slate-200 flex flex-col overflow-hidden">
+          <div className="px-3 py-3 border-b border-slate-100">
+            <select value={sidebarStatusFilter} onChange={e => setSidebarStatusFilter(e.target.value)}
+              className="w-full text-sm border border-slate-200 rounded-lg px-2 py-1.5 bg-white text-slate-700 focus:outline-none">
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="inprogress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+          <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+            {filteredTasks.map(t => {
+              const isActive = activeTaskId === t.id;
+              const unread = taskMessages.filter(m => m.taskId === t.id && !m.read && m.senderId !== currentUser.userId).length;
+              const msgCount = taskMessages.filter(m => m.taskId === t.id).length;
+              
               return (
-                <div key={col.id} className="flex flex-col flex-shrink-0 w-80 bg-[#EBECF0] rounded-xl max-h-full">
-                  <div className="p-3 pl-4 flex items-center justify-between sticky top-0 bg-[#EBECF0] rounded-t-xl z-10">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[14px] font-semibold text-[#172B4D]">{col.label}</span>
-                      <span className="text-xs bg-[#DFE1E6] text-[#172B4D] px-2 py-0.5 rounded-full font-medium">{colTasks.length}</span>
+                <div key={t.id} onClick={() => setSelected(t.id)}
+                  className={cn("p-4 cursor-pointer hover:bg-slate-50 transition-colors",
+                    isActive ? "bg-blue-50/30 border-l-4 border-l-[#000080]" : "border-l-4 border-l-transparent")}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-bold text-slate-800">{t.title} {!businessId && selectedBiz === "all" && `— ${t.businessName}`}</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5 font-medium">· Due {t.dueDate}</div>
                     </div>
+                    {unread > 0 && (
+                      <span className="w-5 h-5 bg-[#000080] text-white text-[10px] font-bold rounded-full flex items-center justify-center flex-shrink-0">
+                        {unread}
+                      </span>
+                    )}
                   </div>
-                  
-                  <div className="p-2 pt-0 flex-1 overflow-y-auto">
-                    <Droppable droppableId={col.id}>
-                      {(provided) => (
-                        <div ref={provided.innerRef} {...provided.droppableProps} className="min-h-[150px] flex flex-col gap-2">
-                          {colTasks.map((task, index) => (
-                            <Draggable key={task.id} draggableId={task.id} index={index}>
-                              {(prov, snapshot) => (
-                                <div 
-                                  ref={prov.innerRef} 
-                                  {...prov.draggableProps} 
-                                  {...prov.dragHandleProps} 
-                                  onClick={() => setSelectedTask(task)}
-                                  className={cn(
-                                    "bg-white rounded-lg p-3 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors group cursor-grab active:cursor-grabbing",
-                                    snapshot.isDragging && "shadow-lg rotate-2"
-                                  )}
-                                >
-                                  <div className="font-medium text-[14px] text-[#172B4D] leading-snug">{task.title}</div>
-                                  {task.description && <div className="text-xs text-[#5E6C84] mt-1.5 line-clamp-2">{task.description}</div>}
-                                  
-                                  <div className="flex flex-wrap gap-1.5 mt-3">
-                                    <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", priorityColor(task.priority))}>{task.priority}</span>
-                                    {!businessId && selectedBiz === "all" && (
-                                      <span className="text-[10px] font-medium bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded flex items-center gap-1">
-                                        <Briefcase size={10} />
-                                        {task.businessName.split(" ")[0]}
-                                      </span>
-                                    )}
-                                  </div>
-                                  
-                                  <div className="flex items-center justify-between mt-3 pt-2 border-t border-slate-100">
-                                    <div className="flex items-center gap-1 text-[11px] text-[#5E6C84] font-medium">
-                                      <Calendar size={12} />
-                                      {task.dueDate}
-                                    </div>
-                                    <div className="w-6 h-6 rounded-full bg-[#DFE1E6] flex items-center justify-center text-[10px] font-bold text-[#172B4D]" title={task.assigneeName}>
-                                      {task.assigneeName.split(" ").map(n => n[0]).join("").substring(0, 2)}
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
-                            </Draggable>
-                          ))}
-                          {provided.placeholder}
-                        </div>
-                      )}
-                    </Droppable>
+                  <div className="flex items-center justify-between mt-3">
+                    <div className="flex gap-2">
+                      <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider", PRIORITY_STYLE[t.priority])}>{t.priority}</span>
+                      <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider", STATUS_STYLE[t.status])}>{STATUS_LABEL[t.status]}</span>
+                    </div>
+                    {msgCount > 0 && <span className="text-[11px] font-medium text-slate-300">{msgCount} msg</span>}
                   </div>
                 </div>
               );
             })}
           </div>
-        </DragDropContext>
-      ) : (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex-1">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-600">
-                <tr>
-                  <th className="px-4 py-3 text-left">Task</th>
-                  {!businessId && selectedBiz === "all" && <th className="px-4 py-3 text-left">Business</th>}
-                  <th className="px-4 py-3 text-left">Assignee</th>
-                  <th className="px-4 py-3 text-center">Status</th>
-                  <th className="px-4 py-3 text-center">Priority</th>
-                  <th className="px-4 py-3 text-right">Due Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredTasks.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-slate-500">No tasks found for the selected filters.</td>
-                  </tr>
-                ) : filteredTasks.map((task) => (
-                  <tr key={task.id} onClick={() => setSelectedTask(task)} className="hover:bg-slate-50 cursor-pointer transition-colors group">
-                    <td className="px-4 py-3">
-                      <div className="font-bold text-slate-800 group-hover:text-[#000080] transition-colors">{task.title}</div>
-                      <div className="text-xs text-slate-500 mt-0.5">{taskTypeLabel(task.type)} · Created {task.createdAt}</div>
-                    </td>
-                    {!businessId && selectedBiz === "all" && <td className="px-4 py-3 text-slate-600">{task.businessName}</td>}
-                    <td className="px-4 py-3 text-slate-600">{task.assigneeName}</td>
-                    <td className="px-4 py-3 text-center">
-                      <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full uppercase", 
-                        task.status === "completed" ? "bg-emerald-100 text-emerald-700" : 
-                        task.status === "escalated" ? "bg-red-100 text-red-700" : 
-                        task.status === "inprogress" ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-700"
-                      )}>{task.status.replace("inprogress", "in progress")}</span>
-                    </td>
-                    <td className="px-4 py-3 text-center"><span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full", priorityColor(task.priority))}>{task.priority}</span></td>
-                    <td className="px-4 py-3 text-right font-medium text-slate-600">{task.dueDate}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
-      )}
+
+        {/* Right: Task Chat Pane exactly like Image 2 */}
+        <div className="flex-1 bg-white rounded-xl border border-slate-200 flex flex-col overflow-hidden">
+          {selectedTask ? (
+            <>
+              {/* Chat Header */}
+              <div className="px-6 py-4 border-b border-slate-100 flex items-start justify-between bg-white">
+                <div>
+                  <h3 className="font-bold text-slate-800 text-lg">{selectedTask.title} {!businessId && selectedBiz === "all" && `— ${selectedTask.businessName}`}</h3>
+                  {selectedTask.description && <p className="text-sm text-slate-500 mt-1">{selectedTask.description}</p>}
+                  <div className="flex items-center gap-4 mt-3 text-xs text-slate-400">
+                    <span>To: <span className="font-semibold text-slate-600">{selectedTask.assigneeName}</span></span>
+                    <span>By: <span className="font-semibold text-slate-600">{selectedTask.assigneeName}</span></span> {/* In mock, assigner isn't explicitly stored everywhere, just default to assignee name for now or owner */}
+                    <span>Due: <span className="font-semibold text-slate-800">{selectedTask.dueDate}</span></span>
+                  </div>
+                </div>
+                <div className="flex flex-col items-end gap-1.5">
+                  <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider", PRIORITY_STYLE[selectedTask.priority])}>{selectedTask.priority}</span>
+                  <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider", STATUS_STYLE[selectedTask.status])}>{STATUS_LABEL[selectedTask.status]}</span>
+                </div>
+              </div>
+
+              {/* Chat Thread */}
+              <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 bg-white">
+                {activeMessages.map(msg => {
+                  const isMe = msg.senderId === currentUser.userId;
+                  return (
+                    <div key={msg.id} className={cn("flex gap-3", isMe ? "flex-row-reverse" : "flex-row")}>
+                      <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold flex-shrink-0 mt-1",
+                        isMe ? "bg-[#000080] text-white" : "bg-slate-200 text-slate-600")}>
+                        {msg.senderName.split(" ").map(n => n[0]).join("").slice(0, 2)}
+                      </div>
+                      <div className={cn("max-w-[70%] flex flex-col", isMe ? "items-end" : "items-start")}>
+                        <div className="flex items-center gap-2 mb-1">
+                          {isMe ? (
+                            <>
+                              <span className="text-[10px] text-slate-300">{new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                              <span className="text-[11px] font-medium text-slate-400">{msg.senderName}</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="text-[11px] font-medium text-slate-400">{msg.senderName}</span>
+                              <span className="text-[10px] text-slate-300">{new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                            </>
+                          )}
+                        </div>
+                        <div className={cn("px-4 py-2.5 rounded-2xl text-[13px]",
+                          isMe ? "bg-[#e5e7fa] text-slate-800 rounded-tr-sm" : "bg-white border border-slate-200 text-slate-800 rounded-tl-sm")}>
+                          {msg.message}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Message Input */}
+              <div className="px-6 py-4 border-t border-slate-100 bg-white flex gap-3 items-center">
+                <input 
+                  value={newMessage} 
+                  onChange={e => setNewMessage(e.target.value)}
+                  onKeyDown={e => e.key === "Enter" && !e.shiftKey && handleSend()}
+                  placeholder="Type a message... (Enter to send)"
+                  className="flex-1 text-sm border border-slate-200 bg-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-[#000080]" 
+                />
+                <button 
+                  onClick={handleSend} 
+                  disabled={!newMessage.trim()}
+                  className="px-6 py-2.5 bg-[#a2a5d8] hover:bg-[#8286c9] text-white rounded-lg text-sm font-semibold disabled:opacity-50 transition-colors">
+                  Send
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="flex-1 flex items-center justify-center text-slate-400 text-sm">Select a task</div>
+          )}
+        </div>
+      </div>
 
       {/* Task Creation Modal */}
       {isCreateOpen && (
@@ -318,105 +369,47 @@ export default function Tasks({ businessId, embedded }: { businessId?: string; e
             <div className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Title</label>
-                <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Task title..." className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors" autoFocus />
+                <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Task title..." className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#000080]" autoFocus />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Description</label>
-                <textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Details..." rows={3} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors" />
+                <textarea value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="Details..." rows={3} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#000080]" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 {!businessId && (
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Business</label>
-                    <select value={newBiz} onChange={(e) => setNewBiz(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                    <select value={newBiz} onChange={(e) => setNewBiz(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#000080]">
                       {BUSINESSES.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                     </select>
                   </div>
                 )}
                 <div className={businessId ? "col-span-2" : ""}>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Assign To</label>
-                  <select value={newAssignee} onChange={(e) => setNewAssignee(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                  <select value={newAssignee} onChange={(e) => setNewAssignee(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#000080]">
                     {assignableProfiles.map((p) => <option key={p.userId} value={p.userId}>{p.name} ({p.title})</option>)}
                   </select>
                 </div>
               </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Due Date</label>
-                <input type="date" value={newDueDate} onChange={(e) => setNewDueDate(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors" />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Due Date</label>
+                  <input type="date" value={newDueDate} onChange={(e) => setNewDueDate(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#000080]" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Priority</label>
+                  <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as Task["priority"])} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#000080]">
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="critical">Critical</option>
+                  </select>
+                </div>
               </div>
             </div>
             <div className="p-5 border-t border-slate-100 flex justify-end gap-3 bg-slate-50">
               <button onClick={() => setIsCreateOpen(false)} className="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 transition-colors">Cancel</button>
               <button onClick={handleAdd} disabled={!newTitle.trim()} className="bg-[#000080] hover:bg-blue-900 disabled:opacity-50 text-white px-5 py-2 rounded-lg text-sm font-bold transition-colors">Create Task</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Task Details Modal */}
-      {selectedTask && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden animate-fade-in">
-            <div className="flex justify-between items-start p-5 border-b border-slate-100">
-              <div>
-                <h3 className="text-xl font-bold text-slate-800 leading-tight">{selectedTask.title}</h3>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full uppercase", 
-                    selectedTask.status === "completed" ? "bg-emerald-100 text-emerald-700" : 
-                    selectedTask.status === "escalated" ? "bg-red-100 text-red-700" : 
-                    selectedTask.status === "inprogress" ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-700"
-                  )}>{selectedTask.status.replace("inprogress", "in progress")}</span>
-                  <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full", priorityColor(selectedTask.priority))}>{selectedTask.priority} Priority</span>
-                </div>
-              </div>
-              <button onClick={() => setSelectedTask(null)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
-            </div>
-            <div className="p-5 space-y-5">
-              {selectedTask.description && (
-                <div>
-                  <h4 className="text-xs font-bold text-slate-500 uppercase mb-1">Description</h4>
-                  <p className="text-sm text-slate-700 whitespace-pre-wrap">{selectedTask.description}</p>
-                </div>
-              )}
-              
-              <div className="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
-                <div>
-                  <div className="text-xs text-slate-500 font-semibold mb-1">Assignee</div>
-                  <div className="text-sm font-bold text-slate-800">{selectedTask.assigneeName}</div>
-                </div>
-                <div>
-                  <div className="text-xs text-slate-500 font-semibold mb-1">Business</div>
-                  <div className="text-sm font-bold text-slate-800">{selectedTask.businessName}</div>
-                </div>
-                <div>
-                  <div className="text-xs text-slate-500 font-semibold mb-1 flex items-center gap-1"><Calendar size={12} /> Due Date</div>
-                  <div className="text-sm font-bold text-slate-800">{selectedTask.dueDate}</div>
-                </div>
-                <div>
-                  <div className="text-xs text-slate-500 font-semibold mb-1">Created At</div>
-                  <div className="text-sm font-bold text-slate-800">{selectedTask.createdAt}</div>
-                </div>
-              </div>
-
-              {canManageTasks && selectedTask.status !== "completed" && (
-                <div className="pt-2">
-                  <h4 className="text-xs font-bold text-slate-500 uppercase mb-3">Quick Actions</h4>
-                  <div className="flex gap-2">
-                    <button 
-                      onClick={() => { updateTaskStatus(selectedTask.id, "inprogress"); setSelectedTask({ ...selectedTask, status: "inprogress" }); }}
-                      className="flex-1 bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 text-sm font-semibold py-2 rounded-lg transition-colors"
-                    >
-                      Start Task
-                    </button>
-                    <button 
-                      onClick={() => { updateTaskStatus(selectedTask.id, "completed"); setSelectedTask({ ...selectedTask, status: "completed" }); }}
-                      className="flex-1 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-sm font-semibold py-2 rounded-lg transition-colors"
-                    >
-                      Mark Complete
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>

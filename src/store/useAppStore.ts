@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import type { Role, Page, Task, Notification, Business, WhatsAppMessage, SalesEntry, CrmView, VisitReport, SalesDailyTask } from "../types";
-import { TASKS, NOTIFICATIONS, BUSINESSES, WHATSAPP_MESSAGES, SALES_DAILY_TASKS, VISIT_REPORTS } from "../data/mockData";
+import type { Role, Page, Task, Notification, Business, WhatsAppMessage, SalesEntry, CrmView, VisitReport, SalesDailyTask, TaskMessage } from "../types";
+import { TASKS, NOTIFICATIONS, BUSINESSES, WHATSAPP_MESSAGES, SALES_DAILY_TASKS, VISIT_REPORTS, TASK_MESSAGES } from "../data/mockData";
 import { getDefaultPageForRole, getProfileForRole, ROLE_PROFILES, type RoleProfile } from "../config/roles";
 
 interface AppStore {
@@ -22,6 +22,7 @@ interface AppStore {
   selectedClientId: string | null;
   dailyTasks: SalesDailyTask[];
   visitReports: VisitReport[];
+  taskMessages: TaskMessage[];
 
   setRole: (role: Role, profileId?: string) => void;
   setPage: (page: Page) => void;
@@ -42,6 +43,7 @@ interface AppStore {
   markAllRead: () => void;
   updateBusinessData: (id: string, updates: Partial<Business>) => void;
   addWhatsAppMessage: (msg: WhatsAppMessage) => void;
+  addTaskMessage: (msg: TaskMessage) => void;
 }
 
 const defaultProfile = getProfileForRole("owner");
@@ -65,6 +67,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
   selectedClientId: null,
   dailyTasks: SALES_DAILY_TASKS,
   visitReports: VISIT_REPORTS,
+  taskMessages: TASK_MESSAGES,
 
   setRole: (role, profileId) => {
     const profile = profileId
@@ -119,4 +122,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
 
   addWhatsAppMessage: (msg) =>
     set((s) => ({ whatsappMessages: [msg, ...s.whatsappMessages] })),
+
+  addTaskMessage: (msg) =>
+    set((s) => ({ taskMessages: [...s.taskMessages, msg] })),
 }));

@@ -1,5 +1,9 @@
 export type Role = "owner" | "gm" | "manager" | "salesperson" | "staff";
 export type BusinessType = "laboratory" | "factory" | "apartment" | "hotel";
+export type ApartmentStatus = "available" | "sold" | "reserved" | "under_construction";
+export type InstallmentStatus = "paid" | "pending" | "partial" | "overdue";
+export type VisitFeedback = "interested" | "not_interested" | "negotiating" | "follow_up_required";
+export type PaymentMethod = "cash" | "bank_transfer" | "cheque" | "digital";
 export type RiskLevel = "low" | "medium" | "high" | "critical";
 export type TaskType = "collection_followup" | "client_visit" | "invoice_dispute" | "tenant_renewal" | "maintenance" | "escalation" | "target_review" | "general";
 export type TaskStatus = "pending" | "inprogress" | "completed" | "escalated";
@@ -8,8 +12,8 @@ export type TaskPriority = "low" | "medium" | "high" | "critical";
 export type Page =
   | "dashboard"
   | "lab-overview" | "lab-sales" | "lab-collections" | "lab-aging" | "lab-clients" | "lab-team" | "lab-targets" | "lab-tasks" | "lab-reports"
-  | "factory-overview" | "factory-production" | "factory-revenue" | "factory-collections" | "factory-inventory" | "factory-orders" | "factory-targets" | "factory-tasks" | "factory-reports"
-  | "apartment-overview" | "apartment-properties" | "apartment-tenants" | "apartment-rent" | "apartment-maintenance" | "apartment-revenue" | "apartment-tasks" | "apartment-reports"
+  | "factory-overview" | "factory-production" | "factory-revenue" | "factory-collections" | "factory-inventory" | "factory-orders" | "factory-targets" | "factory-tasks" | "factory-reports" | "factory-salespersons"
+  | "apartment-overview" | "apartment-properties" | "apartment-sales" | "apartment-clients" | "apartment-payments" | "apartment-team" | "apartment-expenses" | "apartment-tasks" | "apartment-reports" | "apartment-feedback"
   | "hotel-overview" | "hotel-revenue" | "hotel-occupancy" | "hotel-departments" | "hotel-tasks" | "hotel-reports"
   | "ops-tasks" | "ops-whatsapp" | "ops-notifications" | "ops-dataentry"
   | "manager-dashboard" | "salesperson-dashboard" | "staff-dashboard"
@@ -190,4 +194,188 @@ export interface SalesRecord {
 export interface CollectionRecord {
   id: string; date: string; clientName: string; amount: number;
   salespersonId?: string; businessId: string; method: "cash" | "cheque" | "bank_transfer";
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FACTORY ERP TYPES
+// ═══════════════════════════════════════════════════════════════
+
+export type QualityGrade = "A" | "B" | "C";
+
+export interface ProductionRecord {
+  id: string;
+  productName: string;
+  quantityProduced: number;
+  unit: string;
+  rawMaterialsUsed: { name: string; quantity: number; unit: string }[];
+  productionCost: number;
+  date: string;
+  shift: "morning" | "afternoon" | "night";
+  batchNumber: string;
+  qualityGrade: QualityGrade;
+  operatorName: string;
+  machineUtilization: number; // percent
+  notes?: string;
+}
+
+export interface FactoryClient {
+  id: string;
+  name: string;
+  contactPerson: string;
+  phone: string;
+  city: string;
+  assignedSalespersonId: string;
+  assignedSalesperson: string;
+  totalOrders: number;
+  totalRevenue: number;
+  totalCollected: number;
+  outstanding: number;
+  riskLevel: RiskLevel;
+  lastOrderDate: string;
+  status: "active" | "inactive";
+}
+
+export interface FactoryInvoice {
+  id: string;
+  clientId: string;
+  clientName: string;
+  invoiceNumber: string;
+  date: string;
+  dueDate: string;
+  amount: number;
+  paid: number;
+  outstanding: number;
+  status: "paid" | "partial" | "pending" | "overdue";
+  product: string;
+  salespersonId: string;
+}
+
+export interface FactorySalesperson {
+  id: string;
+  name: string;
+  phone: string;
+  region: string;
+  avatar: string;
+  status: "active" | "inactive";
+  salesTarget: number;
+  collectionTarget: number;
+  salesAchieved: number;
+  collectionAchieved: number;
+  clientCount: number;
+  activeOrders: number;
+  outstanding: number;
+}
+
+export interface TaskMessage {
+  id: string;
+  taskId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: Role;
+  message: string;
+  timestamp: string;
+  read: boolean;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// REAL ESTATE TYPES
+// ═══════════════════════════════════════════════════════════════
+
+export interface Installment {
+  number: 1 | 2 | 3;
+  amount: number;
+  dueDate: string;
+  paidDate?: string;
+  paidAmount: number;
+  status: InstallmentStatus;
+  paymentMethod?: PaymentMethod;
+  notes?: string;
+}
+
+export interface ApartmentUnit {
+  id: string;
+  name: string;          // e.g. "Block A - Flat 301"
+  unitNumber: string;
+  floor: number;
+  type: "1BHK" | "2BHK" | "3BHK" | "studio" | "penthouse" | "duplex";
+  area: number;          // sqft
+  totalValue: number;    // selling price
+  status: ApartmentStatus;
+  description?: string;
+  amenities: string[];
+  salespersonId?: string;
+  salespersonName?: string;
+  clientName?: string;
+  clientPhone?: string;
+  clientId?: string;
+  saleDate?: string;
+  installments: Installment[];
+  paidAmount: number;
+  remainingBalance: number;
+  visitCount: number;
+  remarksNotes?: string;
+  progressStatus: "planning" | "under_construction" | "finishing" | "ready";
+  constructionPct: number;
+}
+
+export interface ClientVisit {
+  id: string;
+  clientName: string;
+  clientPhone: string;
+  visitDate: string;
+  salespersonId: string;
+  salespersonName: string;
+  apartmentId: string;
+  apartmentName: string;
+  feedback: VisitFeedback;
+  notes: string;
+  liked: string;
+  disliked: string;
+  budgetFeedback?: string;
+  followUpDate?: string;
+  followUpRequested: boolean;
+  statusAfterVisit: "no_action" | "negotiating" | "booked" | "dropped";
+}
+
+export interface RealEstateSalesperson {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  avatar: string;
+  joinDate: string;
+  status: "active" | "inactive";
+  totalSales: number;
+  totalRevenue: number;
+  visitsThisMonth: number;
+  conversionsThisMonth: number;
+  conversionRate: number;
+  assignedApartments: string[];
+}
+
+export interface ApartmentExpense {
+  id: string;
+  apartmentId: string;
+  apartmentName: string;
+  category: "maintenance" | "construction" | "marketing" | "legal" | "utilities" | "other";
+  description: string;
+  amount: number;
+  date: string;
+  vendor?: string;
+  approvedBy?: string;
+}
+
+export interface ClientFeedbackForm {
+  id: string;
+  clientName: string;
+  clientPhone: string;
+  visitDate: string;
+  apartmentId: string;
+  apartmentName: string;
+  liked: string;
+  disliked: string;
+  interestLevel: "very_interested" | "somewhat_interested" | "not_interested";
+  budgetFeedback?: string;
+  followUpRequested: boolean;
+  submittedAt: string;
 }

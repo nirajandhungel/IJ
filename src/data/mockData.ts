@@ -3,7 +3,7 @@ import type {
   AIInsight, LabClient, Salesperson, AgingRow, InventoryItem,
   FactoryOrder, Property, Tenant, MaintenanceRequest, RentCollection,
   HotelMetrics, HotelDepartment, SalesRecord, CollectionRecord,
-  LabInvoice, VisitReport, ClientActivity, SalesDailyTask,
+  LabInvoice, VisitReport, ClientActivity, SalesDailyTask, TaskMessage,
 } from "../types";
 
 export const BUSINESSES: Business[] = [
@@ -24,7 +24,7 @@ export const BUSINESSES: Business[] = [
     ytdRevenue: 48200000, ytdProfit: 19200000,
   },
   {
-    id: "b3", name: "CityView Apartments", type: "apartment", icon: "🏢",
+    id: "b3", name: "Shrestha Real Estate", type: "apartment", icon: "🏠",
     color: "#059669", revenue: 2100000, expenses: 800000, profit: 1300000, ebitda: 1300000,
     staff: 15, revenueTarget: 2000000, collectionTarget: 1950000, collectionAchieved: 1890000,
     growth: 22.7, managerId: "m3", managerName: "Anita Sharma", city: "Lalitpur", established: 2018,
@@ -234,6 +234,24 @@ export const LAB_COLLECTIONS: CollectionRecord[] = [
   { id: "lc2", date: "2025-06-08", clientName: "Greenlife Clinic", amount: 45000, salespersonId: "sp2", businessId: "b1", method: "cash" },
   { id: "lc3", date: "2025-06-06", clientName: "Dr. Bikash Memorial", amount: 32000, salespersonId: "sp3", businessId: "b1", method: "cheque" },
   { id: "lc4", date: "2025-06-05", clientName: "Nepal Corporate Health", amount: 80000, salespersonId: "sp2", businessId: "b1", method: "bank_transfer" },
+];
+
+// ─────────────────────────────────────────────────────────────────
+// TASK MESSAGES
+// ─────────────────────────────────────────────────────────────────
+export const TASK_MESSAGES: TaskMessage[] = [
+  // Factory Task (Boiler)
+  { id: "tm1", taskId: "tk4", senderId: "m2", senderName: "Rajesh Thapa", senderRole: "manager", message: "Please schedule the annual boiler and generator maintenance inspection for this week.", timestamp: "2026-06-09T09:00:00", read: true },
+  { id: "tm2", taskId: "tk4", senderId: "fs1", senderName: "Prakash Adhikari", senderRole: "staff", message: "Noted. I've contacted the maintenance vendor. Inspection scheduled for June 16.", timestamp: "2026-06-09T10:30:00", read: true },
+  { id: "tm3", taskId: "tk4", senderId: "m2", senderName: "Rajesh Thapa", senderRole: "manager", message: "Good. Make sure Machine B is prioritized as it showed irregular pressure last week.", timestamp: "2026-06-09T11:00:00", read: true },
+  { id: "tm4", taskId: "tk4", senderId: "fs1", senderName: "Prakash Adhikari", senderRole: "staff", message: "Confirmed. Machine B first on June 16 morning. Parts are already ordered.", timestamp: "2026-06-10T08:00:00", read: false },
+  // Lab Task (Mega Builders Follow Up) - wait tk6 is factory? Mega Builders is Factory!
+  { id: "tm5", taskId: "tk6", senderId: "m2", senderName: "Rajesh Thapa", senderRole: "manager", message: "Mega Builders NPR 12L outstanding — 3rd missed commitment. Escalate immediately. Call MD today.", timestamp: "2026-06-01T08:30:00", read: true },
+  { id: "tm6", taskId: "tk6", senderId: "fs1", senderName: "Prakash Adhikari", senderRole: "salesperson", message: "Called MD Suresh Basnet. He says funds are being released from their bank loan. Promises payment by June 15.", timestamp: "2026-06-01T14:00:00", read: true },
+  { id: "tm7", taskId: "tk6", senderId: "m2", senderName: "Rajesh Thapa", senderRole: "manager", message: "Not acceptable. We need at least NPR 5L by June 10 as partial. Document this in writing.", timestamp: "2026-06-02T09:00:00", read: true },
+  { id: "tm8", taskId: "tk6", senderId: "fs1", senderName: "Prakash Adhikari", senderRole: "salesperson", message: "Meeting done. They agreed to NPR 4L by June 10. Written commitment received via email.", timestamp: "2026-06-03T16:00:00", read: false },
+  // Lab task mock message
+  { id: "tm9", taskId: "tk1", senderId: "m1", senderName: "Sita Sharma", senderRole: "manager", message: "Bir Hospital payments are pending. Any updates?", timestamp: "2026-06-10T10:00:00", read: true },
 ];
 
 export const NOTIFICATIONS: Notification[] = [

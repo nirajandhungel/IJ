@@ -92,7 +92,7 @@ export default function StaffDashboard() {
                   <div className="font-semibold text-sm">Maintenance Log</div>
                   <div className="text-xs text-slate-500">Log repair request</div>
                 </button>
-                <button onClick={() => setPage("apartment-tenants")} className="p-4 border border-slate-200 rounded-xl hover:bg-slate-50 text-left">
+                <button onClick={() => setPage("apartment-clients")} className="p-4 border border-slate-200 rounded-xl hover:bg-slate-50 text-left">
                   <Home size={20} className="text-[#000080] mb-2" />
                   <div className="font-semibold text-sm">Tenants</div>
                   <div className="text-xs text-slate-500">Manage tenants</div>
