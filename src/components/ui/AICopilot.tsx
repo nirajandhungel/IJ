@@ -6,16 +6,17 @@ import { cn, sleep } from "../../lib/utils";
 interface Msg { role: "user" | "ai"; text: string; }
 
 const SUGGESTIONS = [
-  "Which business is performing best?",
-  "Who is the top employee?",
-  "What's our group profit?",
-  "Any risks I should know about?",
+  "Show highest aging clients",
+  "Which salesperson is below collection target?",
+  "Forecast month-end revenue",
+  "Compare EBITDA across businesses",
+  "Predict collection risk",
 ];
 
 export default function AICopilot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "ai", text: "Hi! I'm your BusinessSphere AI assistant. Ask me anything about your 6 businesses, team performance, revenue, or trends." },
+    { role: "ai", text: "Hi! I'm your BusinessSphere AI assistant. I understand EBITDA, YTD, collections, aging, revenue, targets, NOI, and RevPAR across your 4 businesses." },
   ]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);

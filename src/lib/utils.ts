@@ -68,9 +68,45 @@ export function roleLabel(role: string): string {
     owner: "Owner",
     gm: "Group Manager",
     manager: "Business Manager",
-    staff: "Staff",
+    salesperson: "Sales Representative",
+    staff: "Operations Manager",
   };
   return map[role] ?? role;
+}
+
+export function riskColor(level: string): string {
+  const map: Record<string, string> = {
+    low: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    medium: "bg-yellow-100 text-yellow-800 border-yellow-200",
+    high: "bg-orange-100 text-orange-800 border-orange-200",
+    critical: "bg-red-100 text-red-800 border-red-200",
+  };
+  return map[level] ?? "bg-slate-100 text-slate-600 border-slate-200";
+}
+
+export function agingBucketColor(bucket: string): string {
+  const map: Record<string, string> = {
+    current: "bg-emerald-50 border-emerald-200 text-emerald-800",
+    "1-30": "bg-yellow-50 border-yellow-200 text-yellow-800",
+    "31-60": "bg-orange-50 border-orange-200 text-orange-800",
+    "61-90": "bg-red-50 border-red-200 text-red-800",
+    "90+": "bg-red-950/10 border-red-300 text-red-950",
+  };
+  return map[bucket] ?? "bg-slate-50 border-slate-200 text-slate-800";
+}
+
+export function businessTypeLabel(type: string): string {
+  const map: Record<string, string> = {
+    laboratory: "Laboratory",
+    factory: "Factory",
+    apartment: "Apartments",
+    hotel: "Hotel",
+  };
+  return map[type] ?? type;
+}
+
+export function taskTypeLabel(type: string): string {
+  return type.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 export function insightIcon(type: string): string {

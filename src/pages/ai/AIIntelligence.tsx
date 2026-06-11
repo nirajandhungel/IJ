@@ -18,20 +18,20 @@ const INITIAL_CHATS: ChatSession[] = [
   },
   {
     id: "c2",
-    title: "Nepal Logistics Margin Analysis",
+    title: "Lab Aging Analysis",
     date: "Yesterday",
     messages: [
-      { id: "m1", role: "user", text: "Why is Nepal Logistics underperforming?" },
-      { id: "m2", role: "ai", text: "Nepal Logistics is currently the weakest performer. While revenue (NPR 27.5L) is decent, the profit margin has compressed to just 12.7%. Fuel cost increases of 22% MoM are the main culprit. I'd recommend an urgent review of route efficiency and renegotiating vendor contracts before Q3." }
+      { id: "m1", role: "user", text: "Show highest aging clients" },
+      { id: "m2", role: "ai", text: "City Hospital has NPR 8.2L outstanding with NPR 3.2L in the 90+ bucket. Mega Builders Health Camp follows with NPR 4.0L total. The 90+ bucket exceeds 20% of lab receivables — critical alert triggered." }
     ]
   },
   {
     id: "c3",
-    title: "Kathmandu Realty Forecast",
+    title: "EBITDA Comparison",
     date: "Previous 7 Days",
     messages: [
-      { id: "m1", role: "user", text: "Tell me about Kathmandu Realty." },
-      { id: "m2", role: "ai", text: "**Kathmandu Realty** is the top performer this month. Revenue stands at NPR 61L — exceeding the NPR 60L target by 1.7%. Profit margin is 70.5%, the highest in the group by a wide margin." }
+      { id: "m1", role: "user", text: "Compare EBITDA across businesses" },
+      { id: "m2", role: "ai", text: "Factory leads with NPR 34L EBITDA (40% margin). Apartments has the highest margin at 61.9% but lower absolute EBITDA at NPR 13L. Lab contributes NPR 17.3L. Hotel at NPR 21L despite occupancy decline." }
     ]
   }
 ];

@@ -99,8 +99,8 @@ export default function Reports() {
               The Shrestha Group recorded total revenue of <strong>{fmtNPR(totalRevenue, true)}</strong> in June 2025,
               representing a 4.1% increase over May. Net profit reached <strong>{fmtNPR(totalProfit, true)}</strong> with an
               overall margin of <strong>{pct(totalProfit, totalRevenue)}%</strong>.
-              Kathmandu Realty was the standout performer, exceeding its monthly target by 1.7%.
-              Nepal Logistics continues to face margin pressure and requires strategic review.
+              CityView Apartments was the standout performer with 22.7% YTD growth.
+              Grand Executive Hotel requires occupancy monitoring — currently at 55%.
             </p>
           </div>
 
@@ -139,7 +139,7 @@ export default function Reports() {
                 <tbody>
                   {BUSINESSES.map((b) => {
                     const margin = pct(b.profit, b.revenue);
-                    const achievement = pct(b.revenue, b.target);
+                    const achievement = pct(b.revenue, b.revenueTarget);
                     return (
                       <tr key={b.id} className="border-b border-border last:border-0 hover:bg-slate-50">
                         <td className="py-2.5 pr-4">
@@ -152,7 +152,7 @@ export default function Reports() {
                         <td className="py-2.5 pr-4 text-muted">{fmtNPR(b.expenses, true)}</td>
                         <td className="py-2.5 pr-4 text-emerald-600 font-medium">{fmtNPR(b.profit, true)}</td>
                         <td className="py-2.5 pr-4 text-slate-700">{margin}%</td>
-                        <td className="py-2.5 pr-4 text-muted">{fmtNPR(b.target, true)}</td>
+                        <td className="py-2.5 pr-4 text-muted">{fmtNPR(b.revenueTarget, true)}</td>
                         <td className="py-2.5 pr-4">
                           <span className={cn("font-bold", achievement >= 100 ? "text-emerald-600" : achievement >= 80 ? "text-blue-600" : "text-amber-600")}>
                             {achievement}%

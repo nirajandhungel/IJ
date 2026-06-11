@@ -1,120 +1,192 @@
-import React from "react";
+import React, { useState } from "react";
 import {
-  LayoutDashboard, Building2, Users, CheckSquare, ClipboardList,
-  BarChart3, FileText, MessageCircle, Sparkles, Bell, Settings,
-  ChevronLeft, ChevronRight, Zap,
+  LayoutDashboard, Building2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp,
+  Users, TrendingUp, Wallet, ClipboardList, Sparkles, BarChart2
 } from "lucide-react";
 import { useAppStore } from "../../store/useAppStore";
-import { cn, roleLabel } from "../../lib/utils";
+import { cn } from "../../lib/utils";
+import { BUSINESS_NAV_GROUPS, SIDEBAR_NAV } from "../../config/navigation";
+import type { Page } from "../../types";
+import { getBusinessIdFromPage } from "../../config/navigation";
+import { getDefaultPageForRole, getNavForRole } from "../../config/roles";
 
-const NAV = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "businesses", label: "Businesses", icon: Building2 },
-  { id: "workforce", label: "Workforce", icon: Users },
-  { id: "tasks", label: "Tasks", icon: CheckSquare },
-  { id: "dataentry", label: "Data Entry", icon: ClipboardList },
-  { id: "kpi", label: "KPI Centre", icon: BarChart3 },
-  { id: "reports", label: "Reports", icon: FileText },
-  { id: "whatsapp", label: "WhatsApp Auto", icon: MessageCircle },
-  { id: "ai", label: "AI Intelligence", icon: Sparkles },
-  { id: "notifications", label: "Notifications", icon: Bell },
-  { id: "settings", label: "Settings", icon: Settings },
-] as const;
-
-const ROLE_COLORS: Record<string, string> = {
-  owner: "bg-amber-500",
-  gm: "bg-violet-500",
-  manager: "bg-blue-500",
-  staff: "bg-emerald-500",
-};
+const SALESPERSON_LAB_PAGES = new Set<Page>([
+  "lab-sales", "lab-collections", "lab-aging", "lab-clients", "lab-targets", "lab-tasks",
+]);
 
 export default function Sidebar() {
-  const { currentPage, currentRole, setPage, sidebarOpen, setSidebarOpen, unreadCount } = useAppStore();
+  const {
+    currentPage, currentRole, currentUser, assignedBusinessId,
+    setPage, sidebarOpen, setSidebarOpen,
+    unreadCount, expandedBusiness, setExpandedBusiness,
+    expandedGroups, toggleGroup, crmView, setCrmView,
+  } = useAppStore();
+  const [businessesOpen, setBusinessesOpen] = useState(true);
+
+  const homePage = getDefaultPageForRole(currentRole) as Page;
+  const nav = getNavForRole(currentRole, assignedBusinessId);
+  const activeBusinessId = getBusinessIdFromPage(currentPage);
+  
+  const isHomeActive = currentRole === "salesperson" 
+    ? (currentPage === "salesperson-dashboard" && crmView === "home")
+    : (currentPage === homePage || (currentRole === "owner" && currentPage === "dashboard") || (currentRole === "gm" && currentPage === "dashboard"));
+
+  const visibleBusinesses = currentRole === "salesperson" ? [] : BUSINESS_NAV_GROUPS.filter((g) => nav.showBusinesses.includes(g.id));
+  const dashboardLabel = currentRole === "salesperson" ? "My Dashboard"
+    : currentRole === "manager" ? "Manager Dashboard"
+    : currentRole === "staff" ? "Operations"
+    : "Dashboard";
 
   return (
-    <aside
-      className={cn(
-        "flex flex-col h-screen sticky top-0 transition-all duration-300 ease-in-out flex-shrink-0",
-        sidebarOpen ? "w-64" : "w-16"
-      )}
-      style={{ background: "#000080" }}
-    >
-      {/* Logo */}
+    <aside className={cn("flex flex-col h-screen sticky top-0 transition-all duration-300 ease-in-out flex-shrink-0 z-50", sidebarOpen ? "w-64" : "w-16")} style={{ background: "#000080" }}>
       <div className="flex items-center justify-center h-20 border-b border-[#000066]">
         {sidebarOpen ? (
           <div className="flex flex-col items-start w-full px-5">
-            <div className="text-white font-extrabold text-2xl tracking-tight leading-none mb-1.5 drop-shadow-sm">
-              BusinessSphere
-            </div>
-            <div className="text-amber-400 text-[11px] font-bold tracking-widest uppercase">
-              Intelligence Platform
-            </div>
+            <div className="text-white font-extrabold text-2xl tracking-tight leading-none mb-1.5 drop-shadow-sm">BusinessSphere</div>
+            <div className="text-amber-400 text-[11px] font-bold tracking-widest uppercase">Executive Platform</div>
           </div>
         ) : (
           <div className="text-amber-400 font-extrabold text-2xl drop-shadow-sm">BS</div>
         )}
       </div>
 
-      {/* Nav */}
-      <nav className="flex-1 py-3 px-2 overflow-y-auto space-y-0.5">
-        {NAV.filter(({ id }) => {
-          if (currentRole === "staff") {
-            return ["dashboard", "tasks", "dataentry", "notifications", "settings"].includes(id);
-          }
-          if (currentRole === "manager") {
-            return ["dashboard", "workforce", "tasks", "dataentry", "reports", "notifications", "settings"].includes(id);
-          }
-          return true;
-        }).map(({ id, label, icon: Icon }) => {
-          const isActive = currentPage === id;
-          const showBadge = id === "notifications" && unreadCount > 0;
+      <nav className="flex-1 py-3 px-2 overflow-y-auto space-y-1 custom-scrollbar">
+        <button
+          onClick={() => {
+            setPage(homePage);
+            if (currentRole === "salesperson") setCrmView("home");
+          }}
+          title={!sidebarOpen ? dashboardLabel : undefined}
+          className={cn("sidebar-item w-full text-left", isHomeActive && "active")}
+        >
+          <LayoutDashboard size={18} className={cn("flex-shrink-0", isHomeActive ? "text-amber-400" : "text-slate-300")} />
+          {sidebarOpen && <span className="flex-1 truncate tracking-wide text-white">{dashboardLabel}</span>}
+        </button>
+
+        {currentRole === "salesperson" && (
+          <div className="pt-2 mb-2">
+            <div className="px-3 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+              {sidebarOpen ? "CRM Actions" : "CRM"}
+            </div>
+            {[
+              { id: "clients", label: "My Clients", icon: Users },
+              { id: "add-sale", label: "Add Sale", icon: TrendingUp },
+              { id: "add-collection", label: "Add Collection", icon: Wallet },
+              { id: "visit", label: "Visit Report", icon: ClipboardList },
+              { id: "performance", label: "Performance", icon: BarChart2 },
+            ].map(({ id, label, icon: Icon }) => {
+              const isActive = crmView === id && currentPage === "salesperson-dashboard";
+              return (
+                <button
+                  key={id}
+                  onClick={() => {
+                    setPage("salesperson-dashboard");
+                    setCrmView(id);
+                  }}
+                  title={!sidebarOpen ? label : undefined}
+                  className={cn("sidebar-item w-full text-left", isActive && "active")}
+                >
+                  <Icon size={18} className={cn("flex-shrink-0", isActive ? "text-amber-400" : "text-slate-300")} />
+                  {sidebarOpen && <span className="flex-1 truncate tracking-wide text-white">{label}</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {visibleBusinesses.length > 0 && (
+          <div className="pt-2">
+            {visibleBusinesses.map(({ id, label, icon: BizIcon, items }) => {
+              const filteredItems = currentRole === "salesperson"
+                ? items.filter((i) => SALESPERSON_LAB_PAGES.has(i.id))
+                : items;
+              const isBizExpanded = expandedBusiness === id;
+              return (
+                <div key={id} className="mb-1">
+                  <button
+                    onClick={() => {
+                      if (!sidebarOpen) setSidebarOpen(true);
+                      if (isBizExpanded) {
+                        setExpandedBusiness(null);
+                      } else {
+                        setExpandedBusiness(id);
+                        if (activeBusinessId !== id) setPage(filteredItems[0]?.id ?? items[0].id);
+                      }
+                    }}
+                    className={cn(
+                      "sidebar-item w-full text-left group",
+                      activeBusinessId === id && "active"
+                    )}
+                  >
+                    <BizIcon size={18} className={cn("flex-shrink-0", activeBusinessId === id ? "text-amber-400" : "text-slate-300 group-hover:text-amber-400")} />
+                    {sidebarOpen && (
+                      <>
+                        <span className="flex-1 truncate tracking-wide text-slate-300 group-hover:text-white">{label}</span>
+                        {isBizExpanded ? <ChevronUp size={16} className="text-slate-400" /> : <ChevronDown size={16} className="text-slate-400" />}
+                      </>
+                    )}
+                  </button>
+                  {sidebarOpen && isBizExpanded && (
+                    <div className="ml-5 mt-1 mb-2 space-y-0.5 border-l border-[#000040] pl-2">
+                      {filteredItems.map(({ id: pageId, label: tabLabel }) => (
+                        <button key={pageId} onClick={() => setPage(pageId)} className={cn("flex items-center w-full px-2 py-1 rounded text-xs transition-all", currentPage === pageId ? "text-white font-semibold bg-[#000080]/30 border-l-2 border-amber-400 -ml-[9px] pl-[9px]" : "text-slate-400 hover:text-slate-200")}>
+                          {tabLabel}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {SIDEBAR_NAV.map((group) => {
+          const visibleItems = group.items.filter((item) => {
+            if (group.id === "operations") return nav.showOps.includes(item.id);
+            if (group.id === "intelligence") return nav.showIntel;
+            return currentRole === "owner" || currentRole === "gm";
+          });
+          if (visibleItems.length === 0) return null;
+
           return (
-            <button
-              key={id}
-              onClick={() => setPage(id as any)}
-              title={!sidebarOpen ? label : undefined}
-              className={cn(
-                "sidebar-item w-full text-left",
-                isActive && "active"
+            <div key={group.id} className="pt-2">
+              {sidebarOpen && group.collapsible && (
+                <button onClick={() => toggleGroup(group.id)} className="flex items-center gap-2 w-full px-4 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest hover:text-slate-200">
+                  {group.label}
+                  {expandedGroups[group.id] ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                </button>
               )}
-            >
-              <Icon size={18} className={cn("flex-shrink-0", isActive ? "text-slate-900" : "text-slate-400 group-hover:text-slate-200")} />
-              {sidebarOpen && (
-                <span className="flex-1 truncate tracking-wide">{label}</span>
-              )}
-              {showBadge && sidebarOpen && (
-                <span className="ml-auto bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                  {unreadCount}
-                </span>
-              )}
-              {showBadge && !sidebarOpen && (
-                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-              )}
-            </button>
+              {(!group.collapsible || expandedGroups[group.id] || !sidebarOpen) &&
+                visibleItems.map(({ id, label, icon: Icon }) => {
+                  const isActive = currentPage === id;
+                  const showBadge = id === "ops-notifications" && unreadCount > 0;
+                  return (
+                    <button key={id} onClick={() => setPage(id)} title={!sidebarOpen ? label : undefined} className={cn("sidebar-item w-full text-left relative", isActive && "active")}>
+                      {Icon && <Icon size={18} className={cn("flex-shrink-0", isActive ? "text-amber-400" : "text-slate-300")} />}
+                      {sidebarOpen && <span className="flex-1 truncate tracking-wide">{label}</span>}
+                      {showBadge && sidebarOpen && <span className="ml-auto bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">{unreadCount}</span>}
+                    </button>
+                  );
+                })}
+            </div>
           );
         })}
       </nav>
 
-      {/* Role pill */}
       {sidebarOpen && (
         <div className="px-3 py-2 mx-2 mb-3 rounded-lg bg-[#000066] border border-[#000040]">
           <div className="flex items-center gap-2">
-            <div className={cn("w-2 h-2 rounded-full flex-shrink-0", ROLE_COLORS[currentRole])} />
+            <div className={cn("w-2 h-2 rounded-full flex-shrink-0", currentUser.color)} />
             <div className="overflow-hidden">
-              <div className="text-slate-300 text-xs font-medium truncate">
-                {currentRole === "owner" ? "Rabindra Shrestha" : currentRole === "gm" ? "Adarsha Shrestha" : currentRole === "manager" ? "Binod Karmacharya" : "Hari Bhandari"}
-              </div>
-              <div className="text-slate-500 text-[10px]">{roleLabel(currentRole)}</div>
+              <div className="text-slate-300 text-xs font-medium truncate">{currentUser.name}</div>
+              <div className="text-slate-400 text-[10px] truncate">{currentUser.title}</div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Collapse toggle */}
-      <button
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="flex items-center justify-center py-3 border-t border-[#000066] text-slate-400 hover:text-white transition-colors"
-      >
+      <button onClick={() => setSidebarOpen(!sidebarOpen)} className="flex items-center justify-center py-3 border-t border-[#000066] text-slate-400 hover:text-white transition-colors">
         {sidebarOpen ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
       </button>
     </aside>

@@ -1,110 +1,166 @@
-export type Role = "owner" | "gm" | "manager" | "staff";
+export type Role = "owner" | "gm" | "manager" | "salesperson" | "staff";
+export type BusinessType = "laboratory" | "factory" | "apartment" | "hotel";
+export type RiskLevel = "low" | "medium" | "high" | "critical";
+export type TaskType = "collection_followup" | "client_visit" | "invoice_dispute" | "tenant_renewal" | "maintenance" | "escalation" | "target_review" | "general";
+export type TaskStatus = "pending" | "inprogress" | "completed" | "escalated";
+export type TaskPriority = "low" | "medium" | "high" | "critical";
 
-export interface User {
-  id: string;
-  name: string;
-  role: Role;
-  avatar: string;
-  businessId?: string;
-}
+export type Page =
+  | "dashboard"
+  | "lab-overview" | "lab-sales" | "lab-collections" | "lab-aging" | "lab-clients" | "lab-team" | "lab-targets" | "lab-tasks" | "lab-reports"
+  | "factory-overview" | "factory-production" | "factory-revenue" | "factory-collections" | "factory-inventory" | "factory-orders" | "factory-targets" | "factory-tasks" | "factory-reports"
+  | "apartment-overview" | "apartment-properties" | "apartment-tenants" | "apartment-rent" | "apartment-maintenance" | "apartment-revenue" | "apartment-reports"
+  | "hotel-overview" | "hotel-revenue" | "hotel-occupancy" | "hotel-departments" | "hotel-reports"
+  | "ops-tasks" | "ops-whatsapp" | "ops-notifications" | "ops-dataentry"
+  | "manager-dashboard" | "salesperson-dashboard" | "staff-dashboard"
+  | "intel-ai" | "intel-reports"
+  | "settings";
 
 export interface Business {
-  id: string;
-  name: string;
-  type: string;
-  icon: string;
-  color: string;
-  revenue: number;
-  expenses: number;
-  profit: number;
-  staff: number;
-  target: number;
-  growth: number;
-  managerId: string;
-  managerName: string;
-  city: string;
-  established: number;
-}
-
-export interface Employee {
-  id: string;
-  name: string;
-  phone?: string;
-  role: string;
-  businessId: string;
-  businessName: string;
-  avatar: string;
-  performanceScore: number;
-  attendanceRate: number;
-  salary: number;
-  department: string;
-  joinDate: string;
-  status: "active" | "leave" | "inactive";
-}
-
-export interface Task {
-  id: string;
-  title: string;
-  description: string;
-  status: "todo" | "inprogress" | "review" | "done";
-  priority: "low" | "medium" | "high";
-  assigneeId: string;
-  assigneeName: string;
-  businessId: string;
-  businessName: string;
-  dueDate: string;
-  createdAt: string;
-}
-
-export interface SalesEntry {
-  id: string;
-  businessId: string;
-  product: string;
-  quantity: number;
-  revenue: number;
-  date: string;
-  staffId: string;
-  staffName: string;
-  status: "pending" | "approved" | "rejected";
-}
-
-export interface AttendanceRecord {
-  id: string;
-  employeeId: string;
-  employeeName: string;
-  businessId: string;
-  date: string;
-  checkIn: string;
-  checkOut: string;
-  status: "present" | "absent" | "late" | "half-day";
+  id: string; name: string; type: BusinessType; icon: string; color: string;
+  revenue: number; expenses: number; profit: number; ebitda: number;
+  staff: number; revenueTarget: number; collectionTarget: number; collectionAchieved: number;
+  growth: number; managerId: string; managerName: string; city: string; established: number;
+  outstandingReceivables: number; cashPosition: number; openTasks: number; criticalAlerts: number;
+  ytdRevenue: number; ytdProfit: number;
 }
 
 export interface MonthlyData {
-  month: string;
-  revenue: number;
-  expenses: number;
-  profit: number;
+  month: string; revenue: number; expenses: number; profit: number;
+  ebitda: number; collections: number; target: number;
+}
+
+export interface LabClient {
+  id: string; name: string; type: "hospital" | "clinic" | "diagnostic" | "doctor" | "corporate";
+  contactPerson: string; phone: string;
+  assignedSalesperson: string; assignedSalespersonId: string;
+  totalRevenue: number; totalCollected: number; outstanding: number;
+  riskLevel: RiskLevel; lastPaymentDate: string; joinDate: string;
+  status: "active" | "inactive" | "suspended"; city: string;
+  current: number; days1_30: number; days31_60: number; days61_90: number; days90plus: number;
+  lastVisitDate?: string; nextFollowupDate?: string; lastFollowupDate?: string; daysOverdue?: number;
+}
+
+export type CrmView = "home" | "clients" | "client" | "add-sale" | "add-collection" | "visit" | "performance" | "ai";
+
+export interface LabInvoice {
+  id: string; clientId: string; clientName: string; invoiceNumber: string; date: string;
+  amount: number; paid: number; outstanding: number;
+  status: "paid" | "partial" | "pending" | "overdue";
+  expectedPaymentDate: string; serviceType: string; salespersonId: string;
+}
+
+export interface VisitReport {
+  id: string; clientId: string; clientName: string; salespersonId: string;
+  visitDate: string; purpose: string; notes: string; nextFollowup: string;
+  potentialRevenue: number; collectionPromise: number;
+  outcome: "positive" | "neutral" | "negative" | "collection_received";
+}
+
+export interface ClientActivity {
+  id: string; clientId: string; type: "call" | "meeting" | "note" | "visit" | "whatsapp";
+  date: string; description: string; salespersonId: string;
+}
+
+export interface SalesDailyTask {
+  id: string; salespersonId: string;
+  type: "visit" | "collection" | "call" | "invoice" | "followup";
+  title: string; clientId?: string; clientName?: string;
+  amount?: number; dueTime?: string; completed: boolean; priority: TaskPriority;
+  autoGenerated?: boolean;
+}
+
+export interface Salesperson {
+  id: string; name: string; phone: string; territory: string;
+  businessId: string; avatar: string; joinDate: string; status: "active" | "inactive";
+  monthlySalesTarget: number; monthlyCollectionTarget: number;
+  monthlyRevenue: number; monthlyCollection: number;
+  clientCount: number; newClientsThisMonth: number; outstandingBalance: number;
+  salesAchievementPct: number; collectionAchievementPct: number;
+  riskScore?: number; todayVisits?: number; todayCollections?: number;
+  rank?: number; forecastAchievement?: number;
+}
+
+export interface AgingRow {
+  clientId: string; clientName: string; salesperson: string;
+  current: number; days1_30: number; days31_60: number; days61_90: number; days90plus: number;
+  total: number; riskLevel: RiskLevel; lastPayment: string;
+}
+
+export interface InventoryItem {
+  id: string; name: string; category: "raw" | "wip" | "finished";
+  openingStock: number; purchased: number; consumed: number; sold: number;
+  closingStock: number; unit: string; unitValue: number; totalValue: number;
+}
+
+export interface FactoryOrder {
+  id: string; client: string; product: string; quantity: number;
+  orderDate: string; expectedDelivery: string;
+  status: "pending" | "production" | "dispatch" | "delivered"; value: number;
+}
+
+export interface Property {
+  id: string; unitNumber: string; floor: number;
+  type: "1BHK" | "2BHK" | "3BHK" | "studio" | "penthouse";
+  area: number; monthlyRent: number;
+  status: "occupied" | "vacant" | "maintenance";
+  tenantId?: string; tenantName?: string;
+}
+
+export interface Tenant {
+  id: string; name: string; phone: string; email: string;
+  unitId: string; unitNumber: string; moveInDate: string; contractExpiry: string;
+  monthlyRent: number; securityDeposit: number; outstandingRent: number;
+  status: "active" | "notice" | "expired"; paymentHistory: "excellent" | "good" | "poor";
+}
+
+export interface MaintenanceRequest {
+  id: string; unitNumber: string; tenantName: string; issue: string;
+  priority: "low" | "medium" | "high"; status: "open" | "inprogress" | "resolved";
+  reportedDate: string; resolvedDate?: string; cost: number;
+}
+
+export interface RentCollection {
+  id: string; tenantId: string; tenantName: string; unitNumber: string;
+  month: string; amount: number; collected: number; outstanding: number;
+  paidDate?: string; status: "paid" | "partial" | "unpaid" | "overdue";
+}
+
+export interface HotelMetrics {
+  month: string; occupancyPct: number; adr: number; revpar: number;
+  goppar: number; revenue: number; profit: number;
+  totalRooms: number; availableRooms: number; soldRooms: number;
+}
+
+export interface HotelDepartment {
+  id: string; name: string; revenue: number; expenses: number; profit: number;
+  headcount: number; target: number; achievementPct: number;
+}
+
+export interface Task {
+  id: string; title: string; description: string;
+  type: TaskType; status: TaskStatus; priority: TaskPriority;
+  assigneeId: string; assigneeName: string;
+  businessId: string; businessName: string; businessType: BusinessType;
+  dueDate: string; createdAt: string;
+  clientId?: string; clientName?: string; amount?: number;
 }
 
 export interface Notification {
-  id: string;
-  type: "warning" | "success" | "info" | "danger";
-  title: string;
-  message: string;
-  time: string;
-  read: boolean;
-  businessId?: string;
+  id: string; type: "warning" | "success" | "info" | "danger";
+  title: string; message: string; time: string; read: boolean;
+  businessId?: string; businessType?: BusinessType;
 }
 
 export interface WhatsAppMessage {
-  id: string;
-  type: "daily_summary" | "weekly_report" | "reminder" | "alert" | "achievement";
-  recipient: string;
-  recipientRole: string;
-  message: string;
-  status: "delivered" | "read" | "sent";
-  time: string;
-  businessId?: string;
+  id: string; type: "collection_reminder" | "rent_reminder" | "target_reminder" | "escalation" | "daily_summary" | "monthly_summary";
+  recipient: string; recipientRole: string; phone: string; message: string;
+  status: "sent" | "delivered" | "read" | "failed"; time: string;
+  businessId?: string; businessType?: BusinessType;
+}
+
+export interface AIMessage {
+  id: string; role: "user" | "assistant"; content: string; timestamp: string;
 }
 
 export interface AIInsight {
@@ -113,7 +169,25 @@ export interface AIInsight {
   title: string;
   description: string;
   businessId?: string;
-  businessName?: string;
+  businessName: string;
   impact: "high" | "medium" | "low";
   createdAt: string;
+}
+
+export interface SalesEntry {
+  id: string; date: string; businessId: string; businessName: string;
+  clientName: string; product: string; quantity: number; revenue: number;
+  staffId: string; staffName: string;
+  status: "pending" | "approved" | "rejected";
+}
+
+export interface SalesRecord {
+  id: string; date: string; clientName: string; amount: number;
+  salespersonId: string; salespersonName: string; businessId: string;
+  status: "invoiced" | "collected" | "partial" | "outstanding";
+}
+
+export interface CollectionRecord {
+  id: string; date: string; clientName: string; amount: number;
+  salespersonId?: string; businessId: string; method: "cash" | "cheque" | "bank_transfer";
 }

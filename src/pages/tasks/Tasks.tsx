@@ -1,174 +1,184 @@
 import React, { useState } from "react";
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
-import { Plus, Calendar, User } from "lucide-react";
+import { Plus, Calendar, Briefcase } from "lucide-react";
 import { useAppStore } from "../../store/useAppStore";
-import { cn, priorityColor } from "../../lib/utils";
-import type { Task } from "../../types";
-import { BUSINESSES, EMPLOYEES } from "../../data/mockData";
+import { cn, priorityColor, taskTypeLabel } from "../../lib/utils";
+import type { Task, TaskStatus } from "../../types";
+import { BUSINESSES } from "../../data/mockData";
+import { ROLE_PROFILES } from "../../config/roles";
 
-const COLS: { id: Task["status"]; label: string; color: string }[] = [
-  { id: "todo", label: "To Do", color: "#64748B" },
+const COLS: { id: TaskStatus; label: string; color: string }[] = [
+  { id: "pending", label: "Pending", color: "#64748B" },
   { id: "inprogress", label: "In Progress", color: "#2563EB" },
-  { id: "review", label: "Review", color: "#D97706" },
-  { id: "done", label: "Done", color: "#22C55E" },
+  { id: "escalated", label: "Escalated", color: "#DC2626" },
+  { id: "completed", label: "Completed", color: "#22C55E" },
 ];
 
 export default function Tasks() {
   const { tasks, updateTaskStatus, addTask, currentRole } = useAppStore();
-  const [addingCol, setAddingCol] = useState<Task["status"] | null>(null);
+  const [addingCol, setAddingCol] = useState<TaskStatus | null>(null);
   const [newTitle, setNewTitle] = useState("");
-  
-  const allowedBusinesses = (currentRole === "manager" || currentRole === "staff") 
+  const [newBiz, setNewBiz] = useState(BUSINESSES[0].id);
+  const [newAssignee, setNewAssignee] = useState(ROLE_PROFILES[0].userId);
+  const [selectedBiz, setSelectedBiz] = useState<string>("all");
+
+  const canManageTasks = currentRole === "owner" || currentRole === "gm";
+
+  const visibleBusinesses = currentRole === "manager" 
     ? BUSINESSES.filter(b => b.id === "b1") 
     : BUSINESSES;
 
-  const [newBiz, setNewBiz] = useState(allowedBusinesses[0]?.id || "");
-  const [newAssignee, setNewAssignee] = useState("");
+  const bizTasks = selectedBiz === "all" ? tasks : tasks.filter(t => t.businessId === selectedBiz);
 
-  const allowedEmployees = EMPLOYEES.filter(e => e.businessId === newBiz);
+  const filteredTasks = currentRole === "salesperson"
+    ? bizTasks.filter((t) => t.assigneeId === "sp1")
+    : currentRole === "manager"
+    ? bizTasks.filter((t) => t.businessId === "b1")
+    : bizTasks;
 
   const onDragEnd = (result: DropResult) => {
     if (!result.destination) return;
-    const { draggableId, destination } = result;
-    updateTaskStatus(draggableId, destination.droppableId as Task["status"]);
+    updateTaskStatus(result.draggableId, result.destination.droppableId as TaskStatus);
   };
 
   const handleAdd = () => {
     if (!newTitle.trim() || !addingCol) return;
     const biz = BUSINESSES.find((b) => b.id === newBiz)!;
-    const emp = EMPLOYEES.find((e) => e.id === newAssignee) || { id: "e1", name: "Unassigned" };
+    const assignee = ROLE_PROFILES.find(p => p.userId === newAssignee) || ROLE_PROFILES[0];
+    
     addTask({
-      id: `t-${Date.now()}`,
-      title: newTitle.trim(),
+      id: `t-${Date.now()}`, 
+      title: newTitle.trim(), 
       description: "",
-      status: addingCol,
+      type: "general", 
+      status: addingCol, 
       priority: "medium",
-      assigneeId: emp.id,
-      assigneeName: emp.name,
-      businessId: biz.id,
-      businessName: biz.name,
-      dueDate: "",
+      assigneeId: assignee.userId, 
+      assigneeName: assignee.name,
+      businessId: biz.id, 
+      businessName: biz.name, 
+      businessType: biz.type,
+      dueDate: new Date().toISOString().slice(0, 10), 
       createdAt: new Date().toISOString().slice(0, 10),
     });
-    setNewTitle("");
+    setNewTitle(""); 
     setAddingCol(null);
-    setNewAssignee("");
   };
 
   return (
-    <div className="p-8 animate-fade-in flex-1 bg-slate-950 text-slate-300 min-h-full">
-      <div className="mb-8">
-        <h2 className="text-2xl font-bold text-white tracking-tight">Task Management</h2>
-        <p className="text-sm text-slate-400 mt-1">Drag cards between columns to update status</p>
+    <div className="p-8 animate-fade-in flex-1 bg-[#F4F5F7] min-h-full">
+      <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-800 tracking-tight">Task Management</h2>
+          <p className="text-sm text-slate-500 mt-1">Manage and track business operations</p>
+        </div>
+        
+        <div className="flex bg-white rounded-lg p-1 border border-slate-200 shadow-sm max-w-full overflow-x-auto">
+          {currentRole !== "manager" && currentRole !== "staff" && currentRole !== "salesperson" && (
+            <button
+              onClick={() => setSelectedBiz("all")}
+              className={cn("px-4 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap", selectedBiz === "all" ? "bg-slate-100 text-slate-800" : "text-slate-500 hover:text-slate-700")}
+            >
+              All
+            </button>
+          )}
+          {visibleBusinesses.map(b => (
+            <button
+              key={b.id}
+              onClick={() => setSelectedBiz(b.id)}
+              className={cn("px-4 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap", selectedBiz === b.id ? "bg-slate-100 text-slate-800" : "text-slate-500 hover:text-slate-700")}
+            >
+              {b.name.split(" ")[0]}
+            </button>
+          ))}
+        </div>
       </div>
-
+      
       <DragDropContext onDragEnd={onDragEnd}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="flex gap-6 overflow-x-auto pb-4 h-full min-h-[600px] items-start">
           {COLS.map((col) => {
-            const colTasks = tasks.filter((t) => t.status === col.id);
+            const colTasks = filteredTasks.filter((t) => t.status === col.id);
             return (
-              <div key={col.id} className="flex flex-col gap-4">
-                {/* Column header */}
-                <div className="flex items-center justify-between px-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-2.5 h-2.5 rounded-full shadow-sm" style={{ backgroundColor: col.color }} />
-                    <span className="text-[15px] font-bold text-slate-100 tracking-wide">{col.label}</span>
-                    <span className="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-medium border border-slate-700">
-                      {colTasks.length}
-                    </span>
+              <div key={col.id} className="flex flex-col flex-shrink-0 w-80 bg-[#EBECF0] rounded-xl">
+                <div className="p-3 pl-4 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[14px] font-semibold text-[#172B4D]">{col.label}</span>
+                    <span className="text-xs bg-[#DFE1E6] text-[#172B4D] px-2 py-0.5 rounded-full font-medium">{colTasks.length}</span>
                   </div>
-                  <button
-                    onClick={() => { setAddingCol(col.id); setNewTitle(""); }}
-                    className="w-7 h-7 rounded-lg hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
-                  >
-                    <Plus size={16} />
-                  </button>
+                  {canManageTasks && (
+                    <button onClick={() => setAddingCol(col.id)} className="p-1.5 hover:bg-[#DFE1E6] rounded text-[#42526E] transition-colors"><Plus size={16} /></button>
+                  )}
                 </div>
-
-                {/* Droppable */}
-                <Droppable droppableId={col.id}>
-                  {(provided, snapshot) => (
-                    <div
-                      ref={provided.innerRef}
-                      {...provided.droppableProps}
-                      className={cn(
-                        "flex flex-col gap-3 min-h-[120px] rounded-2xl p-3 transition-colors border",
-                        snapshot.isDraggingOver ? "bg-slate-800/80 border-slate-700" : "bg-slate-900 border-transparent"
-                      )}
-                    >
-                      {colTasks.map((task, idx) => (
-                        <Draggable key={task.id} draggableId={task.id} index={idx}>
-                          {(prov, snap) => (
-                            <div
-                              ref={prov.innerRef}
-                              {...prov.draggableProps}
-                              {...prov.dragHandleProps}
-                              className={cn(
-                                "bg-slate-800 rounded-xl border border-slate-700 p-4 shadow-sm cursor-grab active:cursor-grabbing hover:border-slate-600 transition-all",
-                                snap.isDragging && "rotate-2 shadow-xl ring-2 ring-blue-500/50 bg-slate-800"
-                              )}
-                            >
-                              <div className="flex items-start justify-between gap-3 mb-2.5">
-                                <p className="text-[15px] font-semibold text-white leading-snug">{task.title}</p>
-                                <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-md flex-shrink-0 uppercase tracking-wider", priorityColor(task.priority))}>
-                                  {task.priority}
-                                </span>
-                              </div>
-                              {task.description && (
-                                <p className="text-[13px] text-slate-400 mb-3 line-clamp-2 leading-relaxed">{task.description}</p>
-                              )}
-                              <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-700/50">
-                                <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
-                                  <div className="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center">
-                                    <User size={10} className="text-slate-300" />
-                                  </div>
-                                  <span>{task.assigneeName.split(" ")[0]}</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[10px] font-medium bg-slate-900 text-slate-300 px-2 py-1 rounded-md border border-slate-700 shadow-sm">
-                                    {task.businessName.split(" ")[0]}
-                                  </span>
-                                  {task.dueDate && (
-                                    <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 bg-slate-900/50 px-2 py-1 rounded-md">
-                                      <Calendar size={11} />
-                                      {task.dueDate.slice(5)}
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                        </Draggable>
-                      ))}
-                      {provided.placeholder}
-
-                      {/* Add card inline */}
-                      {addingCol === col.id && (
-                        <div className="bg-slate-800 rounded-xl border border-blue-500/50 p-3 mt-1 shadow-lg shadow-blue-900/20">
-                          <input
-                            autoFocus
-                            value={newTitle}
-                            onChange={(e) => setNewTitle(e.target.value)}
-                            onKeyDown={(e) => { if (e.key === "Enter") handleAdd(); if (e.key === "Escape") setAddingCol(null); }}
-                            placeholder="Task title…"
-                            className="w-full text-[15px] bg-transparent outline-none text-white font-medium placeholder:text-slate-500 mb-3"
-                          />
-                          <select value={newBiz} onChange={(e) => { setNewBiz(e.target.value); setNewAssignee(""); }} className="w-full bg-slate-900 border border-slate-700 text-slate-300 rounded-lg text-sm py-1.5 px-3 mb-2 focus:outline-none focus:border-blue-500 transition-colors">
-                            {allowedBusinesses.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-                          </select>
-                          <select value={newAssignee} onChange={(e) => setNewAssignee(e.target.value)} className="w-full bg-slate-900 border border-slate-700 text-slate-300 rounded-lg text-sm py-1.5 px-3 mb-3 focus:outline-none focus:border-blue-500 transition-colors">
-                            <option value="">Unassigned</option>
-                            {allowedEmployees.map((e) => <option key={e.id} value={e.id}>{e.name} ({e.role})</option>)}
-                          </select>
-                          <div className="flex gap-2">
-                            <button onClick={handleAdd} className="bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg py-2 px-4 text-sm flex-1 transition-colors shadow-sm">Add Task</button>
-                            <button onClick={() => setAddingCol(null)} className="text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg px-4 py-2 text-sm font-medium transition-colors">Cancel</button>
-                          </div>
-                        </div>
-                      )}
+                
+                <div className="p-2 pt-0 flex-1 flex flex-col gap-2">
+                  {addingCol === col.id && (
+                    <div className="bg-white rounded-lg p-3 shadow-sm border border-slate-200 space-y-2.5">
+                      <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="What needs to be done?" className="w-full text-sm text-[#172B4D] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-500 rounded p-1" autoFocus />
+                      
+                      <div className="flex flex-col gap-2 pt-2 border-t border-slate-100">
+                        <select value={newBiz} onChange={(e) => setNewBiz(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                          {BUSINESSES.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                        </select>
+                        
+                        <select value={newAssignee} onChange={(e) => setNewAssignee(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                          {ROLE_PROFILES.map((p) => <option key={p.userId} value={p.userId}>{p.name} ({p.title})</option>)}
+                        </select>
+                      </div>
+                      
+                      <div className="flex gap-2 pt-1">
+                        <button onClick={handleAdd} className="bg-[#0052CC] hover:bg-[#0047B3] text-white text-xs py-1.5 px-3 rounded font-medium transition-colors">Add</button>
+                        <button onClick={() => setAddingCol(null)} className="hover:bg-slate-100 text-[#42526E] text-xs py-1.5 px-3 rounded font-medium transition-colors">Cancel</button>
+                      </div>
                     </div>
                   )}
-                </Droppable>
+                  
+                  <Droppable droppableId={col.id}>
+                    {(provided) => (
+                      <div ref={provided.innerRef} {...provided.droppableProps} className="min-h-[150px] flex flex-col gap-2">
+                        {colTasks.map((task, index) => (
+                          <Draggable key={task.id} draggableId={task.id} index={index}>
+                            {(prov, snapshot) => (
+                              <div 
+                                ref={prov.innerRef} 
+                                {...prov.draggableProps} 
+                                {...prov.dragHandleProps} 
+                                className={cn(
+                                  "bg-white rounded-lg p-3 shadow-sm border border-slate-200 hover:border-blue-300 transition-colors group cursor-grab active:cursor-grabbing",
+                                  snapshot.isDragging && "shadow-lg rotate-2"
+                                )}
+                              >
+                                <div className="font-medium text-[14px] text-[#172B4D] leading-snug">{task.title}</div>
+                                <div className="text-xs text-[#5E6C84] mt-1.5 line-clamp-2">{task.description}</div>
+                                
+                                <div className="flex flex-wrap gap-1.5 mt-3">
+                                  <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", priorityColor(task.priority))}>{task.priority}</span>
+                                  {selectedBiz === "all" && (
+                                    <span className="text-[10px] font-medium bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded flex items-center gap-1">
+                                      <Briefcase size={10} />
+                                      {task.businessName.split(" ")[0]}
+                                    </span>
+                                  )}
+                                  <span className="text-[10px] font-medium bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">{taskTypeLabel(task.type)}</span>
+                                </div>
+                                
+                                <div className="flex items-center justify-between mt-3 pt-2 border-t border-slate-100">
+                                  <div className="flex items-center gap-1 text-[11px] text-[#5E6C84] font-medium">
+                                    <Calendar size={12} />
+                                    {task.dueDate}
+                                  </div>
+                                  <div className="w-6 h-6 rounded-full bg-[#DFE1E6] flex items-center justify-center text-[10px] font-bold text-[#172B4D]" title={task.assigneeName}>
+                                    {task.assigneeName.split(" ").map(n => n[0]).join("").substring(0, 2)}
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </Draggable>
+                        ))}
+                        {provided.placeholder}
+                      </div>
+                    )}
+                  </Droppable>
+                </div>
               </div>
             );
           })}
