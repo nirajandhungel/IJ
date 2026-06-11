@@ -6,7 +6,7 @@ import {
 import { useAppStore } from "../../store/useAppStore";
 import { cn } from "../../lib/utils";
 import { BUSINESS_NAV_GROUPS, SIDEBAR_NAV } from "../../config/navigation";
-import type { Page } from "../../types";
+import type { Page, CrmView } from "../../types";
 import { getBusinessIdFromPage } from "../../config/navigation";
 import { getDefaultPageForRole, getNavForRole } from "../../config/roles";
 
@@ -81,7 +81,7 @@ export default function Sidebar() {
                   key={id}
                   onClick={() => {
                     setPage("salesperson-dashboard");
-                    setCrmView(id);
+                    setCrmView(id as CrmView);
                   }}
                   title={!sidebarOpen ? label : undefined}
                   className={cn("sidebar-item w-full text-left", isActive && "active")}
