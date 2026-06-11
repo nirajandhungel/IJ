@@ -127,9 +127,9 @@ export default function Sidebar() {
                     )}
                   </button>
                   {sidebarOpen && isBizExpanded && (
-                    <div className="ml-5 mt-1 mb-2 space-y-0.5 border-l border-[#000040] pl-2">
+                    <div className="ml-[26px] mt-1 mb-2 space-y-1 border-l-2 border-[#000040] pl-2 pr-3">
                       {filteredItems.map(({ id: pageId, label: tabLabel }) => (
-                        <button key={pageId} onClick={() => setPage(pageId)} className={cn("flex items-center w-full px-2 py-1 rounded text-xs transition-all", currentPage === pageId ? "text-white font-semibold bg-[#000080]/30 border-l-2 border-amber-400 -ml-[9px] pl-[9px]" : "text-slate-400 hover:text-slate-200")}>
+                        <button key={pageId} onClick={() => setPage(pageId)} className={cn("flex items-center w-full py-2 rounded-r-lg text-sm font-medium transition-colors", currentPage === pageId ? "bg-[#000040] text-amber-400 border-l-[3px] border-amber-400 -ml-[10px] pl-[13px] shadow-sm" : "text-slate-300 hover:bg-[#000040]/50 hover:text-white border-l-[3px] border-transparent -ml-[10px] pl-[13px]")}>
                           {tabLabel}
                         </button>
                       ))}
