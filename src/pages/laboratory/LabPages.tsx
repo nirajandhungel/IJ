@@ -13,7 +13,9 @@ import CollectionSummary from "../../components/shared/CollectionSummary";
 import ClientTable from "../../components/shared/ClientTable";
 import SalespersonCard from "../../components/shared/SalespersonCard";
 import TargetProgressBar from "../../components/shared/TargetProgressBar";
+import KpiCard from "../../components/shared/KpiCard";
 import { fmtNPR, pct, cn, priorityColor, taskTypeLabel } from "../../lib/utils";
+import Tasks from "../tasks/Tasks";
 
 const BIZ = BUSINESSES.find((b) => b.id === "b1")!;
 
@@ -88,8 +90,17 @@ export default function LabPages({ page }: Props) {
   }
 
   if (page === "lab-sales") {
+    const totalSales = sales.reduce((a, s) => a + s.amount, 0);
+    const collectedSales = sales.filter((s) => s.status === "collected").reduce((a, s) => a + s.amount, 0);
+    
     return (
       <BusinessPageShell business={BIZ}>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <KpiCard label="Total Sales" value={fmtNPR(totalSales, true)} color="#000080" />
+          <KpiCard label="Collected Sales" value={fmtNPR(collectedSales, true)} color="#059669" />
+          <KpiCard label="Pending Invoices" value={fmtNPR(totalSales - collectedSales, true)} color="#D97706" />
+          <KpiCard label="Total Invoices" value={String(sales.length)} color="#4F46E5" />
+        </div>
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-bold text-[#000080]">Sales Records</h3>
           <button className="flex items-center gap-2 text-sm font-semibold bg-blue-50 px-3 py-1.5 rounded-lg text-[#000080]"><Filter size={14} /> Filter</button>
@@ -125,8 +136,14 @@ export default function LabPages({ page }: Props) {
   if (page === "lab-collections") {
     return (
       <BusinessPageShell business={BIZ}>
-        <CollectionSummary target={BIZ.collectionTarget} achieved={BIZ.collectionAchieved} outstanding={BIZ.outstandingReceivables} />
-        <div className="mt-5 overflow-x-auto border border-slate-200 rounded-xl">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+          <CollectionSummary target={BIZ.collectionTarget} achieved={BIZ.collectionAchieved} outstanding={BIZ.outstandingReceivables} />
+          <div className="border border-slate-200 rounded-xl p-5">
+            <RevenueChart data={monthly} showCollections type="bar" title="Collection Trend" />
+          </div>
+        </div>
+        <h3 className="text-lg font-bold text-[#000080] mb-4">Recent Collections</h3>
+        <div className="overflow-x-auto border border-slate-200 rounded-xl">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-xs font-bold uppercase text-slate-600">
               <tr>
@@ -153,8 +170,15 @@ export default function LabPages({ page }: Props) {
   }
 
   if (page === "lab-aging") {
+    const totalExposure = aging.reduce((a, r) => a + r.total, 0);
+    const days90plus = aging.reduce((a, r) => a + r.days90plus, 0);
     return (
       <BusinessPageShell business={BIZ}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <KpiCard label="Total AR Exposure" value={fmtNPR(totalExposure, true)} color="#000080" />
+          <KpiCard label="At Risk (90+ Days)" value={fmtNPR(days90plus, true)} alert />
+          <KpiCard label="Collection Rate" value={`${pct(BIZ.collectionAchieved, BIZ.collectionTarget)}%`} color="#059669" />
+        </div>
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-lg font-bold text-[#000080]">Accounts Receivable Aging</h3>
           <button className="flex items-center gap-2 text-sm font-semibold bg-blue-50 px-3 py-1.5 rounded-lg text-[#000080]"><Download size={14} /> Export</button>
@@ -165,8 +189,15 @@ export default function LabPages({ page }: Props) {
   }
 
   if (page === "lab-clients") {
+    const totalRevenue = clients.reduce((a, c) => a + c.totalRevenue, 0);
     return (
       <BusinessPageShell business={BIZ}>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <KpiCard label="Total Clients" value={String(clients.length)} color="#000080" />
+          <KpiCard label="Client Revenue" value={fmtNPR(totalRevenue, true)} color="#059669" />
+          <KpiCard label="Active Clients" value={String(clients.filter((c) => c.status === "active").length)} color="#4F46E5" />
+          <KpiCard label="Critical Risk" value={String(clients.filter((c) => c.risk === "critical").length)} alert />
+        </div>
         <h3 className="text-lg font-bold text-[#000080] mb-4">Client Portfolio</h3>
         <ClientTable clients={clients} />
       </BusinessPageShell>
@@ -215,27 +246,8 @@ export default function LabPages({ page }: Props) {
   if (page === "lab-tasks") {
     return (
       <BusinessPageShell business={BIZ}>
-        <h3 className="text-lg font-bold text-[#000080] mb-4">Lab Tasks</h3>
-        <div className="space-y-3">
-          {tasks.map((t) => (
-            <div key={t.id} className="border border-slate-200 rounded-xl p-4 hover:bg-slate-50">
-              <div className="flex justify-between gap-3">
-                <div>
-                  <div className="font-bold text-sm">{t.title}</div>
-                  <div className="text-sm text-slate-600 mt-1">{t.description}</div>
-                  <div className="flex gap-2 mt-2 text-xs text-slate-500">
-                    <span className="bg-slate-100 px-2 py-0.5 rounded">{taskTypeLabel(t.type)}</span>
-                    <span>Due: {t.dueDate}</span>
-                    {t.clientName && <span>· {t.clientName}</span>}
-                  </div>
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  <span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full", priorityColor(t.priority))}>{t.priority}</span>
-                  <span className="text-xs font-semibold uppercase">{t.status}</span>
-                </div>
-              </div>
-            </div>
-          ))}
+        <div className="-mx-5 -mt-5">
+          <Tasks businessId={BIZ.id} embedded />
         </div>
       </BusinessPageShell>
     );

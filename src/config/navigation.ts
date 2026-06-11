@@ -96,16 +96,16 @@ export const APARTMENT_NAV: NavItem[] = [
   { id: "apartment-properties", label: "Properties", icon: Home, businessType: "apartment" },
   { id: "apartment-tenants", label: "Tenants", icon: Users, businessType: "apartment" },
   { id: "apartment-rent", label: "Rent Collection", icon: Wallet, businessType: "apartment" },
-  { id: "apartment-maintenance", label: "Maintenance", icon: Wrench, businessType: "apartment" },
   { id: "apartment-revenue", label: "Revenue", icon: TrendingUp, businessType: "apartment" },
+  { id: "apartment-tasks", label: "Tasks", icon: ClipboardList, businessType: "apartment" },
   { id: "apartment-reports", label: "Reports", icon: FileText, businessType: "apartment" },
 ];
 
 export const HOTEL_NAV: NavItem[] = [
   { id: "hotel-overview", label: "Executive Overview", icon: BarChart3, businessType: "hotel", readOnly: true },
-  { id: "hotel-revenue", label: "Revenue Report", icon: TrendingUp, businessType: "hotel", readOnly: true },
   { id: "hotel-occupancy", label: "Occupancy Report", icon: BedDouble, businessType: "hotel", readOnly: true },
   { id: "hotel-departments", label: "Department Performance", icon: Users, businessType: "hotel", readOnly: true },
+  { id: "hotel-tasks", label: "Tasks", icon: ClipboardList, businessType: "hotel" },
   { id: "hotel-reports", label: "Management Reports", icon: FileText, businessType: "hotel", readOnly: true },
 ];
 
@@ -123,7 +123,6 @@ export const SIDEBAR_NAV: NavGroup[] = [
     icon: CheckSquare,
     collapsible: true,
     items: [
-      { id: "ops-tasks", label: "Tasks", icon: CheckSquare },
       { id: "ops-dataentry", label: "Data Entry", icon: ClipboardList },
       { id: "ops-whatsapp", label: "WhatsApp Automation", icon: MessageCircle },
       { id: "ops-notifications", label: "Notifications", icon: Bell },

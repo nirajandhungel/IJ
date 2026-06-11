@@ -5,8 +5,8 @@ import { BUSINESSES, MONTHLY_DATA, INVENTORY, FACTORY_ORDERS, TASKS } from "../.
 import BusinessPageShell from "../../components/shared/BusinessPageShell";
 import RevenueChart from "../../components/shared/RevenueChart";
 import CollectionSummary from "../../components/shared/CollectionSummary";
-import TargetProgressBar from "../../components/shared/TargetProgressBar";
 import { fmtNPR, pct, cn, priorityColor } from "../../lib/utils";
+import Tasks from "../tasks/Tasks";
 
 const BIZ = BUSINESSES.find((b) => b.id === "b2")!;
 
@@ -141,13 +141,9 @@ export default function FactoryPages({ page }: Props) {
   if (page === "factory-tasks") {
     return (
       <BusinessPageShell business={BIZ}>
-        <div className="space-y-3">{tasks.map((t) => (
-          <div key={t.id} className="border border-slate-200 rounded-xl p-4">
-            <div className="font-bold text-sm">{t.title}</div>
-            <div className="text-sm text-slate-600 mt-1">{t.description}</div>
-            <div className="flex gap-2 mt-2"><span className={cn("text-[10px] font-bold px-2 py-0.5 rounded-full", priorityColor(t.priority))}>{t.priority}</span><span className="text-xs uppercase">{t.status}</span></div>
-          </div>
-        ))}</div>
+        <div className="-mx-5 -mt-5">
+          <Tasks businessId={BIZ.id} embedded />
+        </div>
       </BusinessPageShell>
     );
   }

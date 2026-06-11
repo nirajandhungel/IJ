@@ -6,6 +6,7 @@ import { BUSINESSES, HOTEL_METRICS, HOTEL_DEPARTMENTS } from "../../data/mockDat
 import BusinessPageShell from "../../components/shared/BusinessPageShell";
 import RevenueChart from "../../components/shared/RevenueChart";
 import { fmtNPR, pct } from "../../lib/utils";
+import Tasks from "../tasks/Tasks";
 
 const BIZ = BUSINESSES.find((b) => b.id === "b4")!;
 const latest = HOTEL_METRICS[HOTEL_METRICS.length - 1];
@@ -103,6 +104,14 @@ export default function HotelPages({ page }: Props) {
             ))}
           </tbody>
         </table>
+      </div>
+    );
+  }
+
+  if (page === "hotel-tasks") {
+    return shell(
+      <div className="-mx-5 -mt-5">
+        <Tasks businessId={BIZ.id} embedded />
       </div>
     );
   }

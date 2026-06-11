@@ -8,6 +8,7 @@ import BusinessPortfolioCard from "../../components/shared/BusinessPortfolioCard
 import { BUSINESSES, GROUP_MONTHLY, AI_INSIGHTS, getPortfolioKPIs } from "../../data/mockData";
 import { fmtNPR } from "../../lib/utils";
 import { useAppStore } from "../../store/useAppStore";
+import Tasks from "../tasks/Tasks";
 
 const COLORS = ["#2563EB", "#7C3AED", "#059669", "#D97706"];
 const TOOLTIP = { contentStyle: { background: "#fff", border: "1px solid #E2E8F0", borderRadius: 10, fontSize: 12 } };
@@ -114,6 +115,13 @@ export default function Dashboard() {
           {AI_INSIGHTS.map((insight) => (
             <AIInsightCard key={insight.id} insight={insight} onClick={() => setPage("intel-ai")} />
           ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4">Portfolio Task Board</div>
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+          <Tasks embedded />
         </div>
       </div>
     </div>

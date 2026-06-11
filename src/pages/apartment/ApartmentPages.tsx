@@ -6,6 +6,7 @@ import BusinessPageShell from "../../components/shared/BusinessPageShell";
 import RevenueChart from "../../components/shared/RevenueChart";
 import CollectionSummary from "../../components/shared/CollectionSummary";
 import { fmtNPR, pct, cn, riskColor } from "../../lib/utils";
+import Tasks from "../tasks/Tasks";
 
 const BIZ = BUSINESSES.find((b) => b.id === "b3")!;
 
@@ -136,6 +137,16 @@ export default function ApartmentPages({ page }: Props) {
               </div>
             </div>
           ))}
+        </div>
+      </BusinessPageShell>
+    );
+  }
+
+  if (page === "apartment-tasks") {
+    return (
+      <BusinessPageShell business={BIZ}>
+        <div className="-mx-5 -mt-5">
+          <Tasks businessId={BIZ.id} embedded />
         </div>
       </BusinessPageShell>
     );
