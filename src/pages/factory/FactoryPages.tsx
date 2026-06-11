@@ -7,6 +7,7 @@ import RevenueChart from "../../components/shared/RevenueChart";
 import CollectionSummary from "../../components/shared/CollectionSummary";
 import { fmtNPR, pct, cn, priorityColor } from "../../lib/utils";
 import Tasks from "../tasks/Tasks";
+import TargetProgressBar from "../../components/shared/TargetProgressBar";
 
 const BIZ = BUSINESSES.find((b) => b.id === "b2")!;
 

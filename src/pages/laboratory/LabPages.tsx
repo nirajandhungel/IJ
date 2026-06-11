@@ -196,7 +196,7 @@ export default function LabPages({ page }: Props) {
           <KpiCard label="Total Clients" value={String(clients.length)} color="#000080" />
           <KpiCard label="Client Revenue" value={fmtNPR(totalRevenue, true)} color="#059669" />
           <KpiCard label="Active Clients" value={String(clients.filter((c) => c.status === "active").length)} color="#4F46E5" />
-          <KpiCard label="Critical Risk" value={String(clients.filter((c) => c.risk === "critical").length)} alert />
+          <KpiCard label="Critical Risk" value={String(clients.filter((c) => c.riskLevel === "critical").length)} alert />
         </div>
         <h3 className="text-lg font-bold text-[#000080] mb-4">Client Portfolio</h3>
         <ClientTable clients={clients} />
