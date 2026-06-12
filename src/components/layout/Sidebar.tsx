@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
-  LayoutDashboard, Building2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp,
-  Users, TrendingUp, Wallet, ClipboardList, Sparkles, BarChart2
+  LayoutDashboard, ChevronLeft, ChevronRight, ChevronDown, ChevronUp,
+  Users, TrendingUp, Wallet, ClipboardList, BarChart2
 } from "lucide-react";
 import { useAppStore } from "../../store/useAppStore";
 import { cn } from "../../lib/utils";
@@ -21,7 +21,6 @@ export default function Sidebar() {
     unreadCount, expandedBusiness, setExpandedBusiness,
     expandedGroups, toggleGroup, crmView, setCrmView,
   } = useAppStore();
-  const [businessesOpen, setBusinessesOpen] = useState(true);
 
   const homePage = getDefaultPageForRole(currentRole) as Page;
   const nav = getNavForRole(currentRole, assignedBusinessId);

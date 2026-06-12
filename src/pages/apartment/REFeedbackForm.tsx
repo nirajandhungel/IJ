@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Send, CheckCircle, ThumbsUp, ThumbsDown, User, Phone } from "lucide-react";
+import { Send, CheckCircle } from "lucide-react";
 import { APARTMENT_UNITS, FEEDBACK_FORMS } from "../../data/realEstateMockData";
 import { cn } from "../../lib/utils";
 

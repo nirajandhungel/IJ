@@ -9,7 +9,6 @@ import { cn } from "./lib/utils";
 
 export default function App() {
   const { currentPage, currentRole } = useAppStore();
-  const isSalespersonCrm = currentRole === "salesperson" && currentPage === "salesperson-dashboard";
   const darkBg = currentPage === "ops-tasks" || currentPage === "intel-ai";
 
 

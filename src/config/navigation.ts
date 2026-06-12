@@ -1,10 +1,10 @@
 import type { Page, BusinessType } from "../types";
 import {
-  LayoutDashboard, TestTube, Factory, Building, Hotel,
+  TestTube, Factory, Building, Hotel,
   CheckSquare, MessageCircle, Bell, Sparkles, FileText, Settings,
   BarChart3, Users, Target, ClipboardList, Wallet, AlertTriangle,
-  Home, Wrench, Package, ShoppingCart, TrendingUp, BedDouble,
-  DollarSign, UserCheck, Receipt, ClipboardCheck, MessageSquare, Users2,
+  Home, Package, ShoppingCart, TrendingUp, BedDouble,
+  DollarSign, UserCheck, Receipt, MessageSquare, Users2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 

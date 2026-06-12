@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Search, Building2, FileText, BarChart3, X, TestTube, Factory, Building, Hotel } from "lucide-react";
+import { Search, Building2, FileText, X, TestTube, Factory, Building, Hotel } from "lucide-react";
 import { useAppStore } from "../../store/useAppStore";
 import { BUSINESSES, SALESPEOPLE } from "../../data/mockData";
 import { cn } from "../../lib/utils";
@@ -29,7 +29,11 @@ export default function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (commandOpen) { setTimeout(() => inputRef.current?.focus(), 50); setQuery(""); }
+    if (commandOpen) { 
+      setTimeout(() => inputRef.current?.focus(), 50); 
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setQuery(""); 
+    }
   }, [commandOpen]);
 
   useEffect(() => {

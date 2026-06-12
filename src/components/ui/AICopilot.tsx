@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Sparkles, X, Send, Minimize2 } from "lucide-react";
+import { Sparkles, X, Send } from "lucide-react";
 import { AI_CHAT_RESPONSES } from "../../data/mockData";
 import { cn, sleep } from "../../lib/utils";
 
@@ -31,7 +31,7 @@ export default function AICopilot() {
     setMessages((p) => [...p, { role: "user", text }]);
     setInput("");
     setTyping(true);
-    await sleep(900 + Math.random() * 600);
+    await sleep(1000);
     const key = Object.keys(AI_CHAT_RESPONSES).find((k) => text.toLowerCase().includes(k));
     const reply = AI_CHAT_RESPONSES[key ?? "default"];
     setTyping(false);

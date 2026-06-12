@@ -1,7 +1,7 @@
 import React from "react";
 import { BUSINESSES } from "../../data/mockData";
 import {
-  APARTMENT_UNITS, CLIENT_VISITS, RE_SALESPEOPLE,
+  APARTMENT_UNITS, CLIENT_VISITS,
   getRealEstateKPIs, getTopSalesperson,
 } from "../../data/realEstateMockData";
 import { fmtNPR, cn } from "../../lib/utils";

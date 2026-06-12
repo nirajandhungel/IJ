@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Receipt, TrendingDown, Filter, Building } from "lucide-react";
+import { Building } from "lucide-react";
 import { APARTMENT_EXPENSES } from "../../data/realEstateMockData";
 import { fmtNPR, cn } from "../../lib/utils";
 

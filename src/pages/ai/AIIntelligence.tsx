@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Sparkles, Send, Paperclip, Plus, MessageSquare, MoreHorizontal, User, AlignLeft, RefreshCw } from "lucide-react";
+import { Sparkles, Send, Paperclip, Plus, MessageSquare, MoreHorizontal, AlignLeft } from "lucide-react";
 import { AI_CHAT_RESPONSES } from "../../data/mockData";
 import { cn, sleep } from "../../lib/utils";
 import { useAppStore } from "../../store/useAppStore";
@@ -44,7 +44,6 @@ export default function AIIntelligence() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const endRef = useRef<HTMLDivElement>(null);
   
-  const currentRole = useAppStore(s => s.currentRole);
 
   const activeChat = chats.find(c => c.id === activeChatId) || chats[0];
 

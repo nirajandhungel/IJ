@@ -1,5 +1,4 @@
 import React from "react";
-import type { Page } from "../types";
 import { useAppStore } from "../store/useAppStore";
 import Dashboard from "./dashboard/Dashboard";
 import ManagerDashboard from "./crm/ManagerDashboard";

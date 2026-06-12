@@ -1,0 +1,220 @@
+
+> businesssphere@0.0.0 lint /home/subash/Desktop/businesssphere
+> eslint .
+
+
+/home/subash/Desktop/businesssphere/src/App.tsx
+  12:9  error  'isSalespersonCrm' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/components/crm/QuickActionFAB.tsx
+  49:14  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+/home/subash/Desktop/businesssphere/src/components/layout/Sidebar.tsx
+   3:20  error  'Building2' is defined but never used                   @typescript-eslint/no-unused-vars
+   4:45  error  'Sparkles' is defined but never used                    @typescript-eslint/no-unused-vars
+  24:10  error  'businessesOpen' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  24:26  error  'setBusinessesOpen' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/components/ui/AICopilot.tsx
+   2:29  error  'Minimize2' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @typescript-eslint/no-unused-vars
+  34:23  error  Error: Cannot call impure function during render
+
+`Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/home/subash/Desktop/businesssphere/src/components/ui/AICopilot.tsx:34:23
+  32 |     setInput("");
+  33 |     setTyping(true);
+> 34 |     await sleep(900 + Math.random() * 600);
+     |                       ^^^^^^^^^^^^^ Cannot call impure function
+  35 |     const key = Object.keys(AI_CHAT_RESPONSES).find((k) => text.toLowerCase().includes(k));
+  36 |     const reply = AI_CHAT_RESPONSES[key ?? "default"];
+  37 |     setTyping(false);  react-hooks/purity
+
+/home/subash/Desktop/businesssphere/src/components/ui/CommandPalette.tsx
+   2:39  error  'BarChart3' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        @typescript-eslint/no-unused-vars
+  32:73  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/subash/Desktop/businesssphere/src/components/ui/CommandPalette.tsx:32:73
+  30 |
+  31 |   useEffect(() => {
+> 32 |     if (commandOpen) { setTimeout(() => inputRef.current?.focus(), 50); setQuery(""); }
+     |                                                                         ^^^^^^^^ Avoid calling setState() directly within an effect
+  33 |   }, [commandOpen]);
+  34 |
+  35 |   useEffect(() => {  react-hooks/set-state-in-effect
+
+/home/subash/Desktop/businesssphere/src/config/navigation.ts
+  3:3   error  'LayoutDashboard' is defined but never used  @typescript-eslint/no-unused-vars
+  6:9   error  'Wrench' is defined but never used           @typescript-eslint/no-unused-vars
+  7:35  error  'ClipboardCheck' is defined but never used   @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/PageRouter.tsx
+  2:15  error  'Page' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/ai/AIIntelligence.tsx
+   2:74  error  'User' is defined but never used                  @typescript-eslint/no-unused-vars
+   2:91  error  'RefreshCw' is defined but never used             @typescript-eslint/no-unused-vars
+  47:9   error  'currentRole' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/apartment/REDashboard.tsx
+  4:35  error  'RE_SALESPEOPLE' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/apartment/REExpenses.tsx
+  2:10  error  'Receipt' is defined but never used       @typescript-eslint/no-unused-vars
+  2:19  error  'TrendingDown' is defined but never used  @typescript-eslint/no-unused-vars
+  2:33  error  'Filter' is defined but never used        @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/apartment/REFeedbackForm.tsx
+  2:29  error  'ThumbsUp' is defined but never used    @typescript-eslint/no-unused-vars
+  2:39  error  'ThumbsDown' is defined but never used  @typescript-eslint/no-unused-vars
+  2:51  error  'User' is defined but never used        @typescript-eslint/no-unused-vars
+  2:57  error  'Phone' is defined but never used       @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/apartment/REProperties.tsx
+  2:24  error  'Filter' is defined but never used       @typescript-eslint/no-unused-vars
+  2:32  error  'Plus' is defined but never used         @typescript-eslint/no-unused-vars
+  2:41  error  'ChevronDown' is defined but never used  @typescript-eslint/no-unused-vars
+  2:54  error  'MapPin' is defined but never used       @typescript-eslint/no-unused-vars
+  2:62  error  'Maximize' is defined but never used     @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/apartment/RESales.tsx
+  2:22  error  'TrendingUp' is defined but never used  @typescript-eslint/no-unused-vars
+  2:54  error  'Filter' is defined but never used      @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/apartment/RETeam.tsx
+   2:10  error  'UserCheck' is defined but never used             @typescript-eslint/no-unused-vars
+   2:21  error  'TrendingUp' is defined but never used            @typescript-eslint/no-unused-vars
+  32:17  error  'myVisits' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  33:17  error  'mySold' is assigned a value but never used       @typescript-eslint/no-unused-vars
+  34:17  error  'myAvailable' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/crm/ManagerDashboard.tsx
+  3:3   error  'TrendingUp' is defined but never used  @typescript-eslint/no-unused-vars
+  3:15  error  'Wallet' is defined but never used      @typescript-eslint/no-unused-vars
+  3:38  error  'Users' is defined but never used       @typescript-eslint/no-unused-vars
+  8:27  error  'riskColor' is defined but never used   @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/crm/salesperson/AddSale.tsx
+  17:17  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/home/subash/Desktop/businesssphere/src/pages/crm/salesperson/AddSale.tsx:17:17
+  15 |     if (!client || !form.amount) return;
+  16 |     addSalesEntry({
+> 17 |       id: `se-${Date.now()}`, date: form.date, businessId: "b1", businessName: "Shrestha Diagnostics Lab",
+     |                 ^^^^^^^^^^ Cannot call impure function
+  18 |       clientName: client.name, product: form.serviceType, quantity: 1, revenue: Number(form.amount),
+  19 |       staffId: spId, staffName: currentUser.name, status: "pending",
+  20 |     });  react-hooks/purity
+
+/home/subash/Desktop/businesssphere/src/pages/crm/salesperson/ClientList.tsx
+  2:18  error  'Filter' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/crm/salesperson/ClientProfile.tsx
+  12:67  error  'currentUser' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/crm/salesperson/SalespersonApp.tsx
+  14:32  error  'currentUser' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/crm/salesperson/SalespersonHome.tsx
+  5:18  error  'cn' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/crm/salesperson/VisitReportForm.tsx
+  20:17  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/home/subash/Desktop/businesssphere/src/pages/crm/salesperson/VisitReportForm.tsx:20:17
+  18 |     if (!client) return;
+  19 |     addVisitReport({
+> 20 |       id: `vr-${Date.now()}`, clientId: client.id, clientName: client.name, salespersonId: spId,
+     |                 ^^^^^^^^^^ Cannot call impure function
+  21 |       visitDate: form.visitDate, purpose: form.purpose, notes: form.notes, nextFollowup: form.nextFollowup,
+  22 |       potentialRevenue: Number(form.potentialRevenue) || 0, collectionPromise: Number(form.collectionPromise) || 0, outcome: form.outcome,
+  23 |     });  react-hooks/purity
+
+/home/subash/Desktop/businesssphere/src/pages/factory/FacCollections.tsx
+   6:7   error  'BIZ' is assigned a value but never used          @typescript-eslint/no-unused-vars
+  24:20  error  'setSpFilter' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  49:9   error  'salespeople' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/factory/FacOrders.tsx
+  3:10  error  'FACTORY_CLIENTS' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/factory/FacOverview.tsx
+  3:10  error  'FACTORY_INVOICES' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/factory/FacRevenue.tsx
+  10:9  error  'maxRevenue' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/hotel/HotelPages.tsx
+  8:18  error  'pct' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/laboratory/LabPages.tsx
+  15:8   error  'TargetProgressBar' is defined but never used  @typescript-eslint/no-unused-vars
+  17:27  error  'priorityColor' is defined but never used      @typescript-eslint/no-unused-vars
+  17:42  error  'taskTypeLabel' is defined but never used      @typescript-eslint/no-unused-vars
+  29:9   error  'tasks' is assigned a value but never used     @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/notifications/Notifications.tsx
+  2:10  error  'Bell' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/ops/DataEntry.tsx
+  33:17  error  Error: Cannot call impure function during render
+
+`Date.now` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component happens to re-render. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#components-and-hooks-must-be-idempotent).
+
+/home/subash/Desktop/businesssphere/src/pages/ops/DataEntry.tsx:33:17
+  31 |     if (!salesForm.clientName || !salesForm.revenue) return;
+  32 |     addSalesEntry({
+> 33 |       id: `se-${Date.now()}`, date: new Date().toISOString().slice(0, 10),
+     |                 ^^^^^^^^^^ Cannot call impure function
+  34 |       businessId: biz.id, businessName: biz.name,
+  35 |       clientName: salesForm.clientName, product: salesForm.product,
+  36 |       quantity: Number(salesForm.quantity), revenue: Number(salesForm.revenue),  react-hooks/purity
+
+/home/subash/Desktop/businesssphere/src/pages/reports/Reports.tsx
+  2:10  error  'FileText' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/roles/StaffDashboard.tsx
+  27:11  error  'rentTarget' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/settings/Settings.tsx
+  2:49  error  'User' is defined but never used          @typescript-eslint/no-unused-vars
+  2:55  error  'ChevronRight' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/subash/Desktop/businesssphere/src/pages/tasks/Tasks.tsx
+  95:19  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/subash/Desktop/businesssphere/src/pages/tasks/Tasks.tsx:95:19
+  93 |
+  94 |   // Reset page when filters change
+> 95 |   useEffect(() => setPage(1), [statusFilter, fromDate, toDate, selectedBiz]);
+     |                   ^^^^^^^ Avoid calling setState() directly within an effect
+  96 |
+  97 |   // Auto-select first task
+  98 |   const activeId = selectedId || paginated[0]?.id || null;  react-hooks/set-state-in-effect
+
+/home/subash/Desktop/businesssphere/src/pages/whatsapp/WhatsApp.tsx
+   2:10  error  'MessageSquare' is defined but never used  @typescript-eslint/no-unused-vars
+  89:57  error  Unexpected any. Specify a different type   @typescript-eslint/no-explicit-any
+
+/home/subash/Desktop/businesssphere/src/store/useAppStore.ts
+  51:51  error  'get' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 68 problems (68 errors, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.
