@@ -1,9 +1,7 @@
 import React from "react";
-import { Trophy, TrendingUp, Wallet, Users, Target, AlertTriangle, BarChart2 } from "lucide-react";
 import { useAppStore } from "../../../store/useAppStore";
 import { SALESPEOPLE } from "../../../data/mockData";
-import { fmtNPR, pct, cn } from "../../../lib/utils";
-import TargetCard from "../../../components/crm/TargetCard";
+import { fmtNPR, cn } from "../../../lib/utils";
 import PerformanceChart from "../../../components/crm/PerformanceChart";
 
 export default function SalespersonPerformance() {
@@ -24,91 +22,126 @@ export default function SalespersonPerformance() {
     { label: "Jun", sales: sp.monthlyRevenue, collection: sp.monthlyCollection },
   ];
 
+  const revPct = Math.min(Math.round((sp.monthlyRevenue / sp.monthlySalesTarget) * 100), 100);
+  const colPct = Math.min(Math.round((sp.monthlyCollection / sp.monthlyCollectionTarget) * 100), 100);
+
   const stats = [
-    { l: "Monthly Sales",      v: fmtNPR(sp.monthlyRevenue, true),    icon: TrendingUp, color: "#000080" },
-    { l: "Monthly Collection", v: fmtNPR(sp.monthlyCollection, true),  icon: Wallet,     color: "#059669" },
-    { l: "Collection Ratio",   v: `${collectionRatio}%`,              icon: BarChart2,  color: "#7C3AED" },
-    { l: "Outstanding",        v: fmtNPR(sp.outstandingBalance, true), icon: AlertTriangle, color: "#DC2626" },
-    { l: "Client Count",       v: String(sp.clientCount),              icon: Users,      color: "#2563EB" },
-    { l: "Gap to Target",      v: fmtNPR(gapToTarget, true),           icon: Target,     color: gapToTarget === 0 ? "#059669" : "#D97706" },
+    { label: "Monthly Sales",      value: fmtNPR(sp.monthlyRevenue, true) },
+    { label: "Monthly Collection", value: fmtNPR(sp.monthlyCollection, true) },
+    { label: "Collection Ratio",   value: `${collectionRatio}%` },
+    { label: "Outstanding",        value: fmtNPR(sp.outstandingBalance, true), alert: true },
+    { label: "Clients",            value: String(sp.clientCount) },
+    { label: "Team Rank",          value: `#${myRank} of ${SALESPEOPLE.length}` },
   ];
 
   return (
-    <div className="p-6 space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+    <div className="p-6 space-y-6 animate-fade-in bg-slate-50 min-h-full">
+
+      {/* Page Header */}
+      <div className="flex items-center justify-between pb-4 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">My Performance</h1>
-          <p className="text-sm text-slate-500 mt-1">June 2025 · Rank #{myRank} of {SALESPEOPLE.length}</p>
+          <div className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-0.5">Salesperson · June 2026</div>
+          <h1 className="text-base font-bold text-slate-900">My Performance</h1>
         </div>
-        {/* Rank banner */}
-        <div className="flex items-center gap-3 bg-gradient-to-r from-[#000080] to-[#1a1ab0] text-white rounded-xl px-5 py-3">
-          <div className="w-10 h-10 rounded-full bg-amber-400 text-[#000080] flex items-center justify-center text-sm font-extrabold">{sp.avatar}</div>
+        <div className="text-xs text-slate-500">Rank #{myRank} of {SALESPEOPLE.length}</div>
+      </div>
+
+      {/* KPI Metrics */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        {stats.map((k) => (
+          <div key={k.label} className="bg-white border border-slate-200 rounded-lg p-4">
+            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">{k.label}</div>
+            <div className={cn("text-lg font-bold", k.alert ? "text-red-600" : "text-slate-900")}>{k.value}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Targets + Chart */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Target Achievement */}
+        <div className="bg-white border border-slate-200 rounded-lg p-5">
+          <div className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-4">Target Achievement</div>
+
+          {/* Sales Target */}
+          <div className="mb-5">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sales Target</span>
+              <span className={cn("text-xs font-bold px-2 py-0.5 rounded border", revPct >= 100 ? "bg-slate-50 text-slate-700 border-slate-200" : revPct >= 80 ? "bg-slate-50 text-slate-600 border-slate-200" : "bg-red-50 text-red-700 border-red-200")}>
+                {revPct}%
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2 mb-2">
+              <span className="text-lg font-bold text-slate-900">{fmtNPR(sp.monthlyRevenue, true)}</span>
+              <span className="text-sm text-slate-400">/ {fmtNPR(sp.monthlySalesTarget, true)}</span>
+            </div>
+            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className={cn("h-full rounded-full transition-all", revPct < 80 ? "bg-red-400" : "bg-[#000080]")} style={{ width: `${revPct}%` }} />
+            </div>
+          </div>
+
+          {/* Collection Target */}
           <div>
-            <div className="flex items-center gap-2 font-bold"><Trophy size={15} className="text-amber-400" /> Team Rank #{myRank}</div>
-            <div className="text-xs text-white/70 mt-0.5">Forecast: {sp.forecastAchievement}% of target</div>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Collection Target</span>
+              <span className={cn("text-xs font-bold px-2 py-0.5 rounded border", colPct >= 100 ? "bg-slate-50 text-slate-700 border-slate-200" : colPct >= 80 ? "bg-slate-50 text-slate-600 border-slate-200" : "bg-red-50 text-red-700 border-red-200")}>
+                {colPct}%
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2 mb-2">
+              <span className="text-lg font-bold text-slate-900">{fmtNPR(sp.monthlyCollection, true)}</span>
+              <span className="text-sm text-slate-400">/ {fmtNPR(sp.monthlyCollectionTarget, true)}</span>
+            </div>
+            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className={cn("h-full rounded-full transition-all", colPct < 80 ? "bg-red-400" : "bg-[#000080]")} style={{ width: `${colPct}%` }} />
+            </div>
+            {gapToTarget > 0 && (
+              <div className="text-xs text-slate-400 mt-1.5">Need {fmtNPR(gapToTarget, true)} more to hit target</div>
+            )}
           </div>
         </div>
-      </div>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {stats.map((k) => {
-          const Icon = k.icon;
-          return (
-            <div key={k.l} className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <div className="flex items-center gap-1.5 mb-2">
-                <Icon size={14} style={{ color: k.color }} />
-                <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{k.l}</div>
-              </div>
-              <div className="text-xl font-extrabold" style={{ color: k.color }}>{k.v}</div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Targets + Chart side by side */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 space-y-4">
-          <h2 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Target Achievement</h2>
-          <TargetCard label="Sales Target" current={sp.monthlyRevenue} target={sp.monthlySalesTarget} pct={sp.salesAchievementPct} />
-          <TargetCard
-            label="Collection Target"
-            current={sp.monthlyCollection}
-            target={sp.monthlyCollectionTarget}
-            pct={sp.collectionAchievementPct}
-            sub={gapToTarget > 0 ? `Need ${fmtNPR(gapToTarget, true)} more to hit target` : "🎉 Target achieved!"}
-          />
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5">
-          <h2 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider mb-4">6-Month Trend</h2>
+        {/* 6-Month Chart */}
+        <div className="bg-white border border-slate-200 rounded-lg p-5">
+          <div className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-4">6-Month Trend</div>
           <PerformanceChart data={chartData} />
         </div>
       </div>
 
-      {/* Team leaderboard preview */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-sm">
-        <div className="px-5 py-4 border-b border-slate-100">
-          <h2 className="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Team Ranking</h2>
+      {/* Team Ranking */}
+      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="px-5 py-3 border-b border-slate-100">
+          <div className="text-xs font-semibold text-slate-400 uppercase tracking-widest">Team Ranking</div>
         </div>
-        <div className="divide-y divide-slate-100">
-          {ranked.map((s, i) => (
-            <div key={s.id} className={cn("flex items-center gap-4 px-5 py-3", s.id === spId && "bg-blue-50")}>
-              <span className={cn("text-sm font-bold w-6", i === 0 ? "text-amber-500" : "text-slate-400")}>#{i + 1}</span>
-              <div className="w-8 h-8 rounded-full bg-[#000080] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">{s.avatar}</div>
-              <div className="flex-1 min-w-0">
-                <div className={cn("text-sm font-semibold truncate", s.id === spId ? "text-[#000080]" : "text-slate-800")}>{s.name} {s.id === spId && <span className="text-xs text-blue-600">(You)</span>}</div>
-                <div className="text-xs text-slate-400">{s.territory}</div>
-              </div>
-              <div className="text-right">
-                <div className="text-sm font-bold text-emerald-700">{fmtNPR(s.monthlyCollection, true)}</div>
-                <div className={cn("text-xs font-bold", s.collectionAchievementPct >= 95 ? "text-emerald-600" : s.collectionAchievementPct >= 80 ? "text-amber-600" : "text-red-600")}>
-                  {s.collectionAchievementPct}%
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-slate-50 border-b border-slate-200">
+              <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Rank</th>
+              <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Salesperson</th>
+              <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Territory</th>
+              <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Collection</th>
+              <th className="px-4 py-2.5 text-center text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Achievement</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {ranked.map((s, i) => (
+              <tr key={s.id} className={cn("hover:bg-slate-50/50", s.id === spId && "bg-slate-50")}>
+                <td className="px-4 py-3 text-slate-500 font-medium">#{i + 1}</td>
+                <td className="px-4 py-3">
+                  <span className={cn("font-medium", s.id === spId ? "text-[#000080]" : "text-slate-800")}>
+                    {s.name}{s.id === spId && <span className="ml-1.5 text-[10px] font-semibold text-slate-400 uppercase">(You)</span>}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-slate-400 text-xs">{s.territory}</td>
+                <td className="px-4 py-3 text-right font-semibold text-slate-800">{fmtNPR(s.monthlyCollection, true)}</td>
+                <td className="px-4 py-3 text-center">
+                  <span className={cn("text-xs font-semibold", s.collectionAchievementPct >= 95 ? "text-slate-800" : s.collectionAchievementPct >= 80 ? "text-slate-600" : "text-red-600")}>
+                    {s.collectionAchievementPct}%
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

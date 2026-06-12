@@ -221,22 +221,108 @@ export default function LabPages({ page }: Props) {
   }
 
   if (page === "lab-targets") {
+    const revPct = pct(BIZ.revenue, BIZ.revenueTarget);
+    const colPct = pct(BIZ.collectionAchieved, BIZ.collectionTarget);
+
     return (
       <BusinessPageShell business={BIZ}>
-        <h3 className="text-lg font-bold text-[#000080] mb-4">Target Achievement</h3>
-        <div className="space-y-4 max-w-xl">
-          <TargetProgressBar label="Revenue Target" current={BIZ.revenue} target={BIZ.revenueTarget} pct={pct(BIZ.revenue, BIZ.revenueTarget)} formatValue={(n) => fmtNPR(n, true)} />
-          <TargetProgressBar label="Collection Target" current={BIZ.collectionAchieved} target={BIZ.collectionTarget} pct={pct(BIZ.collectionAchieved, BIZ.collectionTarget)} formatValue={(n) => fmtNPR(n, true)} />
+        {/* Page Header */}
+        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+          <div>
+            <div className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-0.5">Laboratory · June 2026</div>
+            <h3 className="text-base font-bold text-slate-900">Targets &amp; Achievement</h3>
+          </div>
+          <div className="text-xs text-slate-400">Month-to-date performance</div>
         </div>
-        <div className="mt-6">
-          <div className="text-sm font-bold mb-3">Salesperson Targets</div>
-          <div className="space-y-3">
-            {SALESPEOPLE.map((sp) => (
-              <div key={sp.id} className="border border-slate-200 rounded-lg p-3">
-                <div className="font-semibold text-sm mb-2">{sp.name}</div>
-                <TargetProgressBar label="Sales" current={sp.monthlyRevenue} target={sp.monthlySalesTarget} pct={sp.salesAchievementPct} formatValue={(n) => fmtNPR(n, true)} />
-              </div>
-            ))}
+
+        {/* Business-level Target Summary */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          {/* Revenue Target */}
+          <div className="border border-slate-200 rounded-lg p-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Revenue Target</span>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded border ${revPct >= 100 ? "bg-slate-50 text-slate-700 border-slate-200" : revPct >= 80 ? "bg-slate-50 text-slate-600 border-slate-200" : "bg-red-50 text-red-700 border-red-200"}`}>
+                {revPct}%
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2 mb-3">
+              <span className="text-xl font-bold text-slate-900">{fmtNPR(BIZ.revenue, true)}</span>
+              <span className="text-sm text-slate-400">/ {fmtNPR(BIZ.revenueTarget, true)}</span>
+            </div>
+            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#000080] transition-all"
+                style={{ width: `${Math.min(revPct, 100)}%` }}
+              />
+            </div>
+            <div className="text-xs text-slate-400 mt-1.5">Remaining: {fmtNPR(Math.max(0, BIZ.revenueTarget - BIZ.revenue), true)}</div>
+          </div>
+
+          {/* Collection Target */}
+          <div className="border border-slate-200 rounded-lg p-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Collection Target</span>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded border ${colPct >= 100 ? "bg-slate-50 text-slate-700 border-slate-200" : colPct >= 80 ? "bg-slate-50 text-slate-600 border-slate-200" : "bg-red-50 text-red-700 border-red-200"}`}>
+                {colPct}%
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2 mb-3">
+              <span className="text-xl font-bold text-slate-900">{fmtNPR(BIZ.collectionAchieved, true)}</span>
+              <span className="text-sm text-slate-400">/ {fmtNPR(BIZ.collectionTarget, true)}</span>
+            </div>
+            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#000080] transition-all"
+                style={{ width: `${Math.min(colPct, 100)}%` }}
+              />
+            </div>
+            <div className="text-xs text-slate-400 mt-1.5">Remaining: {fmtNPR(Math.max(0, BIZ.collectionTarget - BIZ.collectionAchieved), true)}</div>
+          </div>
+        </div>
+
+        {/* Salesperson Targets Table */}
+        <div>
+          <div className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-3">Salesperson Targets</div>
+          <div className="border border-slate-200 rounded-lg overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200">
+                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Salesperson</th>
+                  <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Sales Target</th>
+                  <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Achieved</th>
+                  <th className="px-4 py-2.5 text-center text-[11px] font-semibold text-slate-500 uppercase tracking-wider w-36">Progress</th>
+                  <th className="px-4 py-2.5 text-center text-[11px] font-semibold text-slate-500 uppercase tracking-wider w-16">%</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {SALESPEOPLE.map((sp) => {
+                  const sPct = Math.min(Math.round((sp.monthlyRevenue / sp.monthlySalesTarget) * 100), 100);
+                  return (
+                    <tr key={sp.id} className="hover:bg-slate-50/50">
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-slate-800">{sp.name}</div>
+                        <div className="text-xs text-slate-400">{sp.territory}</div>
+                      </td>
+                      <td className="px-4 py-3 text-right text-slate-500">{fmtNPR(sp.monthlySalesTarget, true)}</td>
+                      <td className="px-4 py-3 text-right font-semibold text-slate-800">{fmtNPR(sp.monthlyRevenue, true)}</td>
+                      <td className="px-4 py-3">
+                        <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className={cn("h-full rounded-full", sPct >= 100 ? "bg-[#000080]" : sPct >= 80 ? "bg-slate-500" : "bg-red-400")}
+                            style={{ width: `${sPct}%` }}
+                          />
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span className={cn("text-xs font-semibold", sPct >= 100 ? "text-slate-800" : sPct >= 80 ? "text-slate-600" : "text-red-600")}>
+                          {sPct}%
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
       </BusinessPageShell>
